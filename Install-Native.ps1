@@ -5,6 +5,9 @@ $managed='Mad Games Tycoon 2_Data\Managed'
 $original='6E7245D178C4C3213B45E627E89BD4A2051A172357BB439EDC2680892D5CFD8C'
 $state=Join-Path $root 'MgsNative'
 $manifest=Join-Path $state 'installed.json'
+if ($Uninstall -and (Test-Path -LiteralPath "$state/MarketEvents/record.json")) {
+    throw 'Remove MarketEvents first with Install-MarketEvents.ps1 -Game $Game -Uninstall -Apply'
+}
 $dll=Join-Path $root "$managed\Assembly-CSharp.dll"
 $player=Join-Path $PSScriptRoot 'artifacts\player'
 if(!(Test-Path "$player\Mgs.PlayerBuild.dll")){$player=Join-Path $PSScriptRoot 'player'}
