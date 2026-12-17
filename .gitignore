@@ -5,6 +5,8 @@ obj/
 /artifacts/market-*/
 /artifacts/speed-*/
 /artifacts/currency-*/
+/artifacts/logos-*/
+/artifacts/MoreLogo-*.zip
 *.dll
 *.pdb
 *.sav

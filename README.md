@@ -1,5 +1,8 @@
 # MTSXLoader
 
+[More Logo 1.0.0](docs/MoreLogo.md) добавляет 100 логотипов студий без надписей.
+[Скачать ZIP](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/MoreLogo-v1.0.0/MoreLogo-1.0.0.zip) · [Все 100 знаков](docs/MoreLogo/gallery.png)
+
 [Currencies 1.2.0](docs/Currencies.md) выбирает валюту по стране студии и дате. Доступен ручной выбор.
 
 [BetterSpeed 1.1.0](docs/BetterSpeed.md) добавляет ×5, ×10 и ×25 в одиночной и сетевой игре.
