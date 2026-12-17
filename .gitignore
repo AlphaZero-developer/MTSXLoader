@@ -3,6 +3,7 @@ obj/
 /player/
 /artifacts/eras-*/
 /artifacts/market-*/
+/artifacts/speed-*/
 *.dll
 *.pdb
 *.sav
