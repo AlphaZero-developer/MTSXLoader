@@ -66,7 +66,7 @@ DLL получают права текущего пользователя. Ус�
 | AutoAddons | mods/AutoAddons/AutoAddons.dll | AutoAddons-v1.0.0 |
 | Countries | mods/Countries/Countries.dll | Countries-v1.0.0 |
 | CountryEras | mods/CountryEras/CountryEras.mgs.dll | CountryEras-v1.1.1 |
-| Currencies | mods/Currencies/Currencies.mgs.dll | Currencies-v1.1.1 |
+| Currencies | mods/Currencies/Currencies.mgs.dll | Currencies-v1.2.0 |
 | BetterSpeed | mods/BetterSpeed/BetterSpeed.mgs.dll | BetterSpeed-v1.1.0 |
 | MarketEvents | mods/MarketEvents/MarketEvents.mgs.dll | MarketEvents-v1.1.0 |
 
