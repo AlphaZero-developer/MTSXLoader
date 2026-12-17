@@ -37,7 +37,12 @@ if(Test-Path -LiteralPath $manifest){
         if($Uninstall -or $hash -ne $info.Patched){throw 'Expected active installation'}
         $changed=@("$managed\Mgs.Player.dll",'MgsNative\MTSX.Update.exe',
             'mods\AutoAddons\AutoAddons.dll','mods\Countries\Countries.dll')
-        if($info.Files.($changed[2]) -or $info.Files.($changed[3])){throw 'Already migrated'}
+        if($info.Files.($changed[2]) -or $info.Files.($changed[3])){
+            $changed=$changed[0..1]
+        }
+        $installed=[version](Get-Item "$root\$managed\Mgs.Player.dll").VersionInfo.FileVersion
+        $candidate=[version](Get-Item "$player\Mgs.Player.dll").VersionInfo.FileVersion
+        if($installed -gt $candidate){throw 'Installed loader is newer'}
         foreach($rel in $changed){
             $src=Join-Path $player (Split-Path $rel -Leaf)
             if(!(Test-Path -LiteralPath $src -PathType Leaf)){throw "Missing $src"}
@@ -45,7 +50,7 @@ if(Test-Path -LiteralPath $manifest){
                 throw "Missing mod directory for $rel"
             }
         }
-        Write-Output 'Split 0.21.0 into loader and independent modules'
+        Write-Output 'Update loader and install missing module layout'
         $changed
         if(!$Apply){return}
         Assert-Closed

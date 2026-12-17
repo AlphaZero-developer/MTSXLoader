@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.Linq;
+using System.Threading;
 using System.Net;
 using System.Web.Script.Serialization;
 
@@ -80,7 +80,11 @@ internal static class Program
                 }
                 catch (Exception ex) { Log(id + " skipped " + ex.Message); }
             }
-            if (updates.Count > 0) game.WaitForExit();
+            if (updates.Count > 0)
+            {
+                game.WaitForExit();
+                game.Dispose();
+            }
             foreach (var update in updates)
             {
                 try { update(); }
@@ -124,6 +128,23 @@ internal static class Program
         return info;
     }
 
+    static bool Running()
+    {
+        foreach (var candidate in Process.GetProcessesByName("Mad Games Tycoon 2"))
+        {
+            using (candidate)
+            {
+                try
+                {
+                    if (!candidate.HasExited && string.Equals(candidate.MainModule.FileName,
+                        Game("Mad Games Tycoon 2.exe"), StringComparison.OrdinalIgnoreCase)) return true;
+                }
+                catch (InvalidOperationException) { } // Exited during enumeration.
+            }
+        }
+        return false;
+    }
+
     internal static void Apply(Release next, byte[] bytes)
     {
         var info = VerifyTarget(next.Id);
@@ -141,7 +162,7 @@ internal static class Program
             if (Installed(tmp) != next.Version || Hash(tmp) != next.Digest)
                 throw new InvalidDataException("Wrong version");
             File.WriteAllText(tmp + ".json", Json.Serialize(info));
-            if (Process.GetProcessesByName("Mad Games Tycoon 2").Any() || !Enabled(next.Id))
+            if (!SpinWait.SpinUntil(() => !Running(), 1000) || !Enabled(next.Id))
                 throw new IOException("Game running or update disabled");
             VerifyTarget(next.Id);
             File.Replace(tmp, Game(path), Local(next.Id + ".previous.dll"));

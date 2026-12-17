@@ -12,7 +12,7 @@
 
 ## Установка
 
-Скачай [MTSXLoader-0.22.0.zip](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/v0.22.0).
+Скачай [MTSXLoader-0.22.1.zip](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/v0.22.1).
 Требуются PowerShell 7 и .NET 11, для фоновой проверки нужен .NET Framework 4.7.2 или новее.
 Закрой игру. Распакуй архив вне игры, открой PowerShell в папке с Install-Native.ps1.
 Укажи свою папку игры. Первая команда установщика показывает план.
@@ -23,9 +23,10 @@ $game = 'D:\SteamLibrary\steamapps\common\Mad Games Tycoon 2'
 ./Install-Native.ps1 -Game $game -Apply
 ```
 
-Если уже установлена версия 0.21.0, вместо обычной установки выполни
+Если уже установлена версия 0.21.0 или 0.22.0, вместо обычной установки выполни
 `./Install-Native.ps1 -Game $game -Upgrade -Apply` из нового архива.
 Переход выполняется один раз и сохраняет сторонние моды и настройки.
+С версии 0.22.0 команда обновляет помощник, сохраняя уже разделённые моды.
 
 Запускай через Steam. Для отключения отдельного мода создай disabled.flag в
 mods/AutoAddons или mods/Countries. Для безопасного режима создай mods/safe-mode.flag.
