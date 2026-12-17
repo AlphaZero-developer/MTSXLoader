@@ -13,7 +13,7 @@ internal sealed class CountryResults
         internal Toggle Toggle;
         internal Text Label;
         internal Image Flag;
-        internal int Index;
+        internal Dropdown.OptionData Option;
     }
 
     readonly List<Entry> rows = new();
@@ -23,10 +23,10 @@ internal sealed class CountryResults
     readonly Toggle template;
     readonly Dropdown box;
     readonly float height, max;
-    readonly Action<int> choose;
+    readonly Action<Dropdown.OptionData> choose;
     int visible;
 
-    internal CountryResults(Dropdown owner, Action<int> select)
+    internal CountryResults(Dropdown owner, Action<Dropdown.OptionData> select)
     {
         choose = select;
         box = owner;
@@ -63,11 +63,11 @@ internal sealed class CountryResults
             };
             toggle.group = null;
             toggle.onValueChanged = new Toggle.ToggleEvent();
-            toggle.onValueChanged.AddListener(_ => choose(entry.Index));
+            toggle.onValueChanged.AddListener(_ => choose(entry.Option));
             rows.Add(entry);
         }
         var row = rows[slot];
-        row.Index = index;
+        row.Option = option;
         row.Label.text = option.text;
         row.Flag.sprite = option.image;
         row.Toggle.SetIsOnWithoutNotify(box.value == index);

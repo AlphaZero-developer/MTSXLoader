@@ -1,4 +1,5 @@
-param([Parameter(Mandatory)][string]$Game, [switch]$Preview, [switch]$Installed)
+param([Parameter(Mandatory)][string]$Game, [switch]$Preview, [switch]$Installed,
+    [switch]$Solo,[switch]$WithoutEras)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot)
 $name = 'Mad Games Tycoon 2'
@@ -7,7 +8,9 @@ $source = Join-Path $Game ("${name}_Data")
 $player = Join-Path $root 'artifacts/player'
 if (!(Test-Path "$player/Mgs.PlayerBuild.dll")) { $player = Join-Path $root 'player' }
 $mod = Join-Path $root 'examples/CountryEras'
-foreach ($dir in $mod, $PSScriptRoot) {
+$checks = if ($Solo) { "$root/tests/SoloCountries" } else { $PSScriptRoot }
+$probe = if ($Solo) { "SoloProbe" } else { "CountryErasProbe" }
+foreach ($dir in $mod, $checks) {
     dotnet build $dir -c Release "-p:MgtGame=$Game" --nologo
     if ($LASTEXITCODE) { throw "Build failed in $dir" }
 }
@@ -66,8 +69,8 @@ try {
     }
     $eras = if ($Installed) { "$Game/mods/CountryEras/CountryEras.mgs.dll" }
         else { "$mod/bin/Release/net472/CountryEras.mgs.dll" }
-    Copy-Item -LiteralPath $eras -Destination "$run/mods/CountryEras"
-    Copy-Item "$PSScriptRoot/bin/Release/net472/CountryErasProbe.mgs.dll" "$run/mods"
+    if (!$WithoutEras) { Copy-Item -LiteralPath $eras -Destination "$run/mods/CountryEras" }
+    Copy-Item "$checks/bin/Release/net472/$probe.mgs.dll" "$run/mods"
     $arguments = '-batchmode -nographics -logFile probe.log'
     if ($Preview) {
         New-Item -ItemType File "$run/preview.flag" | Out-Null

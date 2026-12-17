@@ -4,7 +4,11 @@ namespace Mgs.Host;
 
 public sealed class Countries : ICountryModule
 {
-    public void CountryFlags(GUI_Main __instance) { WorldCountries.Extend(__instance); }
+    public void CountryFlags(GUI_Main __instance)
+    {
+        WorldCountries.Extend(__instance);
+        SoloCountries.Attach(__instance);
+    }
 
     public void CountryName(textScript __instance, settingsScript ___settings_, int __0, ref string __result)
     {
@@ -22,6 +26,7 @@ public sealed class Countries : ICountryModule
         if (kazakh) ___guiMain_.flagSprites[53] = ___guiMain_.flagSprites[65];
         int language = WorldCountries.Language(___tS_, ___mS_.settings_.language);
         WorldCountries.Fill(box, language, ___mS_.GetCountryID(), kazakh);
+        box.GetComponent<CountryRows>().Bind(box, ___mS_);
     }
 
     public int CountryValue(Dropdown box)

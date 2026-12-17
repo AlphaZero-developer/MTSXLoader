@@ -46,7 +46,7 @@ internal sealed partial class EraChecks
     void CheckRows(Transform list, bool old)
     {
         CheckRepublics(old);
-        Check(list.childCount == 70, $"location rows {list.childCount}");
+        Check(list.childCount == 250, $"location rows {list.childCount}");
         var rows = Republics.Select(r => list.Find(main.tS_.GetCountry(r.Id))).ToArray();
         for (int i = 0; i < rows.Length; i++)
         {

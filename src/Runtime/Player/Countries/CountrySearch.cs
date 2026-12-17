@@ -12,7 +12,7 @@ internal sealed class CountrySearch : InputField
     CountryResults list;
     CompareInfo comparison;
     bool editing;
-    int first;
+    Dropdown.OptionData first;
 
     internal static void Attach(Dropdown owner, CultureInfo language)
     {
@@ -72,22 +72,33 @@ internal sealed class CountrySearch : InputField
         query = query.Trim();
         const CompareOptions mode = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
         int count = 0;
-        first = -1;
+        first = null;
         for (int pass = 0; pass < (query.Length == 0 ? 1 : 2); pass++)
             for (int i = 0; i < box.options.Count; i++)
             {
                 var item = box.options[i];
                 int at = query.Length == 0 ? 0 : comparison.IndexOf(item.text, query, mode);
+                if (at < 0 && SovietAlias(item.text, query)) at = 0;
                 if (at < 0 || (pass == 0) != (at == 0)) continue;
-                if (first < 0) first = i;
+                first ??= item;
                 list.Row(count++, i, item);
             }
         list.Show(count);
     }
 
+    internal static bool SovietAlias(string name, string key)
+    {
+        if (name != "СССР" && name != "USSR") return false;
+        string alias = key.ToUpperInvariant().Replace('C', 'С').Replace('P', 'Р');
+        return "СССР".StartsWith(alias, StringComparison.Ordinal) ||
+            "USSR".StartsWith(alias, StringComparison.Ordinal) ||
+            "Россия".StartsWith(key, StringComparison.OrdinalIgnoreCase) ||
+            "Russia".StartsWith(key, StringComparison.OrdinalIgnoreCase);
+    }
+
     void Confirm(string query)
     {
-        if (editing && first >= 0 && query.Trim().Length > 0) Choose(first);
+        if (editing && first != null && query.Trim().Length > 0) Choose(first);
         else CancelSearch();
     }
 
@@ -97,11 +108,13 @@ internal sealed class CountrySearch : InputField
         if (EventSystem.current && !EventSystem.current.alreadySelecting) box.Select();
     }
 
-    void Choose(int index)
+    void Choose(Dropdown.OptionData option)
     {
         if (!editing) return;
         Close();
-        box.value = index;
+        // CountryEras may have resorted the options since the row was drawn.
+        int index = box.options.IndexOf(option);
+        if (index >= 0) box.value = index;
         box.Select();
     }
 

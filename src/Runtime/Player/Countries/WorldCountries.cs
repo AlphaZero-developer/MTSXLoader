@@ -47,6 +47,10 @@ internal static class WorldCountries
 
     internal static int Length => Codes.Length;
 
+    internal static System.Globalization.CultureInfo Culture(int language) =>
+        System.Globalization.CultureInfo.GetCultureInfo(
+            Languages[language >= 0 && language < Languages.Length ? language : 0]);
+
     static void Load()
     {
         if (Images.TryGetValue("us", out var us) && us) return;
@@ -78,7 +82,7 @@ internal static class WorldCountries
     {
         Load();
         if (language < 0 || language >= Languages.Length) language = 0;
-        var comparer = StringComparer.Create(System.Globalization.CultureInfo.GetCultureInfo(Languages[language]), true);
+        var comparer = StringComparer.Create(Culture(language), true);
         var ids = Enumerable.Range(0, Codes.Length).Where(i => i != (kazakh ? 65 : 64))
             .OrderBy(i => Name(i, language, kazakh), comparer).ToArray();
         int index = Array.IndexOf(ids, selected);
@@ -91,7 +95,7 @@ internal static class WorldCountries
             Images[i == 53 && kazakh ? "kz" : Codes[i]])).ToList();
         box.SetValueWithoutNotify(index);
         box.RefreshShownValue();
-        CountrySearch.Attach(box, System.Globalization.CultureInfo.GetCultureInfo(Languages[language]));
+        CountrySearch.Attach(box, Culture(language));
     }
 
     static Image Icon(Text label, int left)
@@ -118,9 +122,4 @@ internal static class WorldCountries
         label.horizontalOverflow = HorizontalWrapMode.Overflow;
         return image;
     }
-}
-
-internal sealed class CountryRows : MonoBehaviour
-{
-    internal int[] Ids;
 }
