@@ -17,7 +17,7 @@ internal sealed class CountryFlag : System.IDisposable
 
     internal CountryFlag(string code, byte[] modern = null)
     {
-        string name = modern != null || code == "su" ? code : code + "-ssr";
+        string name = modern == null && code.Length == 2 && code != "su" ? code + "-ssr" : code;
         var source = new Texture2D(2, 2, TextureFormat.RGBA32, false);
         if (!source.LoadImage(modern ?? Historical(code)))
         {
@@ -26,8 +26,10 @@ internal sealed class CountryFlag : System.IDisposable
         }
         source.wrapMode = TextureWrapMode.Clamp;
         // The SDK dropdown uses a rectangular 4:3 image, the game's own controls a round badge.
+        int width = source.height * 4 / 3;
+        int left = Centered(code) ? (source.width - width) / 2 : 0;
         var rect = code == "su" ? new Rect(0, source.height - 81, 108, 81) :
-            new Rect(0, 0, source.height * 4 / 3, source.height);
+            new Rect(left, 0, width, source.height);
         Banner = MakeSprite(name, source, rect);
         const int size = 96;
         var pixels = new Color32[size * size];
@@ -40,6 +42,10 @@ internal sealed class CountryFlag : System.IDisposable
         texture.Apply(true, true);
         Badge = MakeSprite(name, texture, new Rect(0, 0, size, size));
     }
+
+    static bool Centered(string code) =>
+        code is "yu-si" or "yu-hr" or "yu-rs-me" or "hr-1990" or "rs-1992" or "me-1993"
+            or "de-east";
 
     static Color Sample(Texture2D source, string code, float x, float y)
     {
@@ -60,12 +66,21 @@ internal sealed class CountryFlag : System.IDisposable
         Color color;
         if (source.width == 48)
         {
-            float cx = code is "by" or "tm" or "uz" ? .36f : .5f;
+            float cx = code is "by" or "tm" or "uz" or "rs" ? .36f : .5f;
             color = source.GetPixelBilinear(cx + x * .45f, .5f + y * .58f);
         }
         else if (code == "su")
             color = source.GetPixelBilinear((44 + x * 37) / source.width,
                 (92 + y * 37) / source.height);
+        else if (code == "yu-ba")
+            color = source.GetPixelBilinear(.17f + x * .2f, .74f + y * .4f);
+        else if (code == "yu-mk")
+            color = source.GetPixelBilinear(.26f + x * .156f, .743f + y * .312f);
+        else if (Centered(code) || code == "cs-cz" || code == "cs-sk")
+            color = source.GetPixelBilinear(.5f + x * .58f * source.height / source.width,
+                .5f + y * .58f);
+        else if (code == "cs-flag" || code == "rs-2004")
+            color = source.GetPixelBilinear(.36f + x * .4f, .5f + y * .58f);
         else color = source.GetPixelBilinear((center + x * 72) / source.width, .52f + .56f * y);
         float shade = 1 - Mathf.Pow(radius / .85f, 4) * (.44f + y * .23f);
         return new Color(color.r * shade, color.g * shade, color.b * shade, 1);

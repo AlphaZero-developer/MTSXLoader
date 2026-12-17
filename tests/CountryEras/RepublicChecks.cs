@@ -112,9 +112,12 @@ internal sealed partial class EraChecks
             type.GetMethod("LoadGlobals", Private).Invoke(save, new object[] { reader, path });
             yield return null;
             CheckRepublics(true);
+            CheckFederations(1990);
             Check(main.year == 1990 && text.GetCountry(8) == "СССР" &&
                 gui.flagSprites[8].name == "su", "reload globals " + i);
         }
+        var german = CheckGermanSave(save, path + ".germany");
+        while (german.MoveNext()) yield return german.Current;
         main.year = 1995;
         yield return null;
         var flag = gui.flagSprites[8];

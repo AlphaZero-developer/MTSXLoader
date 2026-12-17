@@ -17,6 +17,7 @@ internal sealed class CountryMenus : IDisposable
     readonly Dropdown normalYear, sandboxYear, lobbyYear, picker;
     readonly Dictionary<int, Transform> rows = new();
     readonly Transform firstRow;
+    readonly GermanLocation germany = new();
     bool initialized;
 
     internal CountryMenus()
@@ -37,6 +38,9 @@ internal sealed class CountryMenus : IDisposable
     }
 
     internal Dropdown Picker => lobby && lobby.isActiveAndEnabled ? picker : null;
+    internal bool ChoosingStart => (normal && normal.isActiveAndEnabled) ||
+        (sandbox && sandbox.isActiveAndEnabled);
+    internal void SortGermany(mainScript main) => germany.SortIfLast(main);
     internal bool LocationOpen(textScript text)
     {
         if (!location || !location.isActiveAndEnabled) return false;
@@ -53,12 +57,16 @@ internal sealed class CountryMenus : IDisposable
         return current;
     }
 
-    internal void Refresh(mainScript main, SdkCountries countries, bool locationOpen)
+    internal void Refresh(mainScript main, SdkCountries countries, bool locationOpen,
+        int year, string east)
     {
-        if (normal && normal.isActiveAndEnabled) normal.SetCountry(normal.country);
-        if (sandbox && sandbox.isActiveAndEnabled) sandbox.SetCountry(sandbox.country);
+        if (normal && normal.isActiveAndEnabled)
+            normal.SetCountry(DividedGermany.Selection(normal.country, year));
+        if (sandbox && sandbox.isActiveAndEnabled)
+            sandbox.SetCountry(DividedGermany.Selection(sandbox.country, year));
         if (!locationOpen) return;
-        bool changed = false;
+        bool changed = germany.Refresh(location, firstRow, east,
+            east == null ? null : main.guiMain_.flagSprites[DividedGermany.East]);
         foreach (int id in countries.Rules.Keys)
         {
             if (id < 64 || rows.ContainsKey(id)) continue;
@@ -89,19 +97,20 @@ internal sealed class CountryMenus : IDisposable
 
     public void Dispose()
     {
+        germany.Dispose();
         foreach (var pair in rows)
             if (pair.Key >= 64 && pair.Value) Object.Destroy(pair.Value.gameObject);
         rows.Clear();
     }
 
     internal void UpdatePicker(Dropdown box, textScript catalog, SdkCountries countries,
-        Dictionary<int, Sprite> banners, List<Action> undo)
+        Dictionary<int, Sprite> banners, List<Action> undo, int player)
     {
         var options = box.options;
         // SDK 0.20 maps sorted rows to game IDs. Keep this table and the selection together.
         var state = box.GetComponent("CountryRows");
-        var ids = state?.GetType().GetField("Ids", BindingFlags.Instance | BindingFlags.NonPublic)
-            ?.GetValue(state) as int[];
+        var field = state?.GetType().GetField("Ids", BindingFlags.Instance | BindingFlags.NonPublic);
+        var ids = field?.GetValue(state) as int[];
         bool expanded = ids != null && ids.Length == options.Count;
         if (!expanded && options.Count != 64) return;
         foreach (int id in countries.Rules.Keys)
@@ -121,6 +130,28 @@ internal sealed class CountryMenus : IDisposable
                 ? "ru" : "en");
             var comparer = StringComparer.Create(locale, true);
             int selected = ids[box.value];
+            int index = Array.IndexOf(ids, DividedGermany.East);
+            if (banners.TryGetValue(DividedGermany.East, out var east))
+            {
+                if (index < 0)
+                {
+                    index = ids.Length;
+                    Array.Resize(ref ids, index + 1);
+                    ids[index] = DividedGermany.East;
+                    options.Add(new Dropdown.OptionData());
+                    field.SetValue(state, ids);
+                }
+                options[index].text = catalog.GetCountry(DividedGermany.East);
+                options[index].image = east;
+                if (player == DividedGermany.East) selected = player;
+            }
+            else if (index >= 0)
+            {
+                options.RemoveAt(index);
+                ids = Array.FindAll(ids, id => id != DividedGermany.East);
+                field.SetValue(state, ids);
+                if (selected == DividedGermany.East) selected = DividedGermany.West;
+            }
             var items = options.ToArray();
             Array.Sort(items, ids, Comparer<Dropdown.OptionData>.Create(
                 (a, b) => comparer.Compare(a.text, b.text)));

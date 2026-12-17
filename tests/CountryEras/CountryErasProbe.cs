@@ -82,6 +82,7 @@ internal sealed partial class EraChecks : MonoBehaviour
         yield return null;
         var original = text.country_EN.ToArray();
         var flag = gui.flagSprites[8];
+        nativeIcons = FederationIds.Take(4).Select(id => gui.flagSprites[id]).ToArray();
         Check(original[8].Trim() == "Россия" && flag, "RealismMod EN 1995");
         main.year = 1989;
         yield return null;
@@ -98,13 +99,17 @@ internal sealed partial class EraChecks : MonoBehaviour
             badge.GetComponent<Image>().sprite == gui.flagSprites[8], "company flag and tooltip");
         main.year = 1991;
         yield return null;
-        Check(text.country_EN.SequenceEqual(original) && gui.flagSprites[8] == flag &&
+        Check(text.country_EN[8] == original[8] && gui.flagSprites[8] == flag &&
             badge.GetComponent<tooltip>().c == original[8], "1991 exact restoration");
+        main.year = 1993;
+        yield return null;
+        Check(text.country_EN.SequenceEqual(original), "1993 native country table restored");
         main.settings_.language = 9;
         main.year = 1976;
         yield return null;
         Check(text.GetCountry(8) == "СССР", "RU slot");
         CheckRepublics(true);
+        CheckFederations(1976);
         main.settings_.language = 0;
         var menu = FindObjectOfType<Menu_NewGame>(true);
         menu.gameObject.SetActive(true);
@@ -132,6 +137,8 @@ internal sealed partial class EraChecks : MonoBehaviour
         CountryPreview.Capture(list.Find(original[8]), 1991);
         Check(list.Cast<Transform>().Select(t => t.name).Distinct().Count() == list.childCount,
             "unique locations");
+        var federations = CheckFederationMenus(list, location, menu, year);
+        while (federations.MoveNext()) yield return federations.Current;
         location.gameObject.SetActive(false);
         menu.gameObject.SetActive(false);
         var sandbox = FindObjectOfType<Menu_NewGame_Sandbox>(true);
@@ -170,6 +177,8 @@ internal sealed partial class EraChecks : MonoBehaviour
         CheckLobby(box, ids, false);
         Check(box.captionText.text == "Россия" && box.captionImage.sprite.name == "ru" &&
             ids[box.value] == 8 && main.myPubS_.country == 8, "SDK lobby 1991");
+        var transitions = CheckFederationLobby(box, start);
+        while (transitions.MoveNext()) yield return transitions.Current;
         lobby.gameObject.SetActive(false);
         yield return null;
         main.myPubS_.country = 92;
@@ -181,6 +190,8 @@ internal sealed partial class EraChecks : MonoBehaviour
         yield return null;
         Check(badge.GetComponent<tooltip>().c == "Беларусь" &&
             badge.GetComponent<Image>().sprite.name == "by", "company Belarus 1991");
+        var company = CheckFederationCompany(badge);
+        while (company.MoveNext()) yield return company.Current;
         main.myPubS_.country = 8;
         var reload = CheckReload(text, gui);
         while (reload.MoveNext()) yield return reload.Current;

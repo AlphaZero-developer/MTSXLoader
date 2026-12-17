@@ -12,9 +12,9 @@ internal static class CountryPreview
         var scene = new GameObject("Location preview", typeof(RectTransform), typeof(Canvas));
         var camera = new GameObject("Location camera").AddComponent<Camera>();
         var size = ((RectTransform)rows[0]).rect.size;
-        int cols = rows.Length == 1 ? 1 : 3;
+        int cols = rows.Length == 1 ? 1 : rows.Length % 2 == 0 ? 2 : 3;
         int w = Mathf.CeilToInt(size.x) + 12, h = Mathf.CeilToInt(size.y) + 12;
-        int width = w * cols, height = h * (rows.Length / cols);
+        int width = w * cols, height = h * ((rows.Length + cols - 1) / cols);
         var target = new RenderTexture(width, height, 24);
         var previous = RenderTexture.active;
         var pixels = new Texture2D(width, height, TextureFormat.RGB24, false);

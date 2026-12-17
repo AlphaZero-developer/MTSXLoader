@@ -74,11 +74,11 @@ internal sealed class SdkCountries
             int index = id < 64 ? id : russian ? 10 : 1;
             if (values == null || index >= values.Length) continue;
             var original = values[index];
-            var alias = rule.Historical(original, year);
+            var alias = rule.Historical(original, year, out var flag);
             if (alias == null) continue;
             values[index] = alias;
             undo.Add(() => { if (values[index] == alias) values[index] = original; });
-            if (rule.Code != null) replaceFlag(id, rule.Code);
+            if (flag != null) replaceFlag(id, flag);
         }
     }
 }

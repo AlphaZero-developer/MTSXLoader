@@ -1,6 +1,7 @@
 bin/
 obj/
 /player/
+/artifacts/eras-*/
 *.dll
 *.pdb
 *.sav

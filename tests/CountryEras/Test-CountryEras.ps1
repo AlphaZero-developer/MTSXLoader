@@ -1,5 +1,5 @@
 param([Parameter(Mandatory)][string]$Game, [switch]$Preview, [switch]$Installed,
-    [switch]$Solo,[switch]$WithoutEras)
+    [switch]$Solo,[switch]$WithoutEras,[switch]$Candidate)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot)
 $name = 'Mad Games Tycoon 2'
@@ -67,7 +67,7 @@ try {
             Copy-Item -LiteralPath $dll -Destination "$run/mods/$feature"
         }
     }
-    $eras = if ($Installed) { "$Game/mods/CountryEras/CountryEras.mgs.dll" }
+    $eras = if ($Installed -and !$Candidate) { "$Game/mods/CountryEras/CountryEras.mgs.dll" }
         else { "$mod/bin/Release/net472/CountryEras.mgs.dll" }
     if (!$WithoutEras) { Copy-Item -LiteralPath $eras -Destination "$run/mods/CountryEras" }
     Copy-Item "$checks/bin/Release/net472/$probe.mgs.dll" "$run/mods"
