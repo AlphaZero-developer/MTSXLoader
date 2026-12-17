@@ -1,53 +1,90 @@
+using System;
 using System.Collections.Generic;
 using System.Reflection;
+using UnityEngine;
+using UnityEngine.UI;
 
 namespace Currencies;
 
-internal sealed class MoneyLabels
+internal sealed class MoneyLabels : IDisposable
 {
-    const int Unit = 7;
-    readonly List<(string[] table, int index, string before, string after)> edits = new();
+    const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
+    readonly FieldInfo textField = typeof(Text).GetField("m_Text", Private);
+    readonly IList<ICanvasElement> dirty;
+    readonly List<(Text label, string raw, string visible)> pending = new();
+    readonly Text balance;
+    readonly bool fit;
+    readonly int min, max;
+    Exchange exchange;
 
-    internal void Restore()
+    internal MoneyLabels(Text balance)
     {
-        foreach (var e in edits)
-            if (e.table[e.index] == e.after) e.table[e.index] = e.before;
-        edits.Clear();
+        this.balance = balance;
+        var registry = CanvasUpdateRegistry.instance;
+        dirty = typeof(CanvasUpdateRegistry).GetField("m_GraphicRebuildQueue", Private)
+            ?.GetValue(registry) as IList<ICanvasElement>;
+        if (dirty == null || textField?.FieldType != typeof(string))
+            throw new InvalidOperationException("Unsupported Unity UI text rebuild queue");
+        fit = balance.resizeTextForBestFit;
+        min = balance.resizeTextMinSize;
+        max = balance.resizeTextMaxSize;
+        Canvas.preWillRenderCanvases += BeforeRender;
+        // The registry subscribes before us. Restore source strings after it builds the meshes.
+        Canvas.willRenderCanvases += Restore;
     }
 
-    internal void Apply(textScript words, string unit)
+    internal void Apply(Exchange next)
     {
         Restore();
-        if (unit == "$") return;
-        // GetMoney reads entry 7. A few cost descriptions contain literal amounts.
-        foreach (var field in typeof(textScript).GetFields(BindingFlags.Instance | BindingFlags.Public))
+        exchange = next;
+        balance.resizeTextMinSize = next.Dollars ? min : 8;
+        balance.resizeTextMaxSize = next.Dollars ? max : balance.fontSize;
+        balance.resizeTextForBestFit = !next.Dollars || fit;
+        Refresh();
+    }
+
+    void Refresh()
+    {
+        balance.SetVerticesDirty();
+        foreach (var label in UnityEngine.Object.FindObjectsOfType<Text>())
+            if (label.text.IndexOf('$') >= 0) label.SetVerticesDirty();
+    }
+
+    void BeforeRender()
+    {
+        Restore();
+        if (exchange == null || exchange.Dollars) return;
+        for (int i = 0; i < dirty.Count; i++)
         {
-            if (!field.Name.StartsWith("text_") || field.FieldType != typeof(string[])) continue;
-            var table = (string[])field.GetValue(words);
-            if (table == null || table.Length <= Unit || table[Unit]?.Trim() != "$") continue;
-            for (int i = 0; i < table.Length; i++)
-            {
-                string before = table[i];
-                if (before == null || before.IndexOf('$') < 0) continue;
-                string after = i == Unit ? unit : ReplaceAmounts(before, unit.Trim());
-                if (after == before) continue;
-                edits.Add((table, i, before, after));
-                table[i] = after;
-            }
+            if (!(dirty[i] is Text label) || !label || !label.isActiveAndEnabled) continue;
+            var raw = label.text;
+            bool hud = label == balance;
+            if (!hud && (raw.IndexOf('$') < 0 || label.GetComponentInParent<InputField>()))
+                continue;
+            var visible = exchange.Format(raw, hud);
+            if (visible == raw) continue;
+            pending.Add((label, raw, visible));
+            textField.SetValue(label, visible);
         }
     }
 
-    static string ReplaceAmounts(string value, string unit)
+    void Restore()
     {
-        for (int i = value.Length - 1; i >= 0; i--)
-        {
-            if (value[i] != '$') continue;
-            bool prefix = i + 1 < value.Length && char.IsDigit(value[i + 1]);
-            bool suffix = i > 0 && char.IsDigit(value[i - 1]);
-            if (prefix || suffix)
-                value = value.Remove(i, 1).Insert(i, unit.Length == 1 ? unit :
-                    prefix ? unit + " " : " " + unit);
-        }
-        return value;
+        foreach (var item in pending)
+            if (item.label && item.label.text == item.visible)
+                textField.SetValue(item.label, item.raw);
+        pending.Clear();
+    }
+
+    public void Dispose()
+    {
+        Canvas.preWillRenderCanvases -= BeforeRender;
+        Canvas.willRenderCanvases -= Restore;
+        Restore();
+        if (!balance) return;
+        balance.resizeTextForBestFit = fit;
+        balance.resizeTextMinSize = min;
+        balance.resizeTextMaxSize = max;
+        Refresh();
     }
 }

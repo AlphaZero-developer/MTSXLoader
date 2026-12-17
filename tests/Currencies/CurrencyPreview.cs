@@ -33,7 +33,13 @@ internal static class CurrencyPreview
                 foreach (Transform item in copy.GetComponentsInChildren<Transform>(true))
                     item.gameObject.layer = 29;
             }
-            Canvas.ForceUpdateCanvases();
+            var amount = panel.Find("TextMoney").GetComponent<UnityEngine.UI.Text>();
+            var preview = scene.transform.Find("TextMoney(Clone)").GetComponent<UnityEngine.UI.Text>();
+            void Capture() => preview.text = amount.text;
+            amount.SetVerticesDirty();
+            Canvas.preWillRenderCanvases += Capture;
+            try { Canvas.ForceUpdateCanvases(); }
+            finally { Canvas.preWillRenderCanvases -= Capture; }
             camera.Render();
             RenderTexture.active = target;
             pixels.ReadPixels(new Rect(0, 0, width, height), 0, 0);

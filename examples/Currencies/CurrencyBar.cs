@@ -13,17 +13,18 @@ internal sealed class CurrencyBar : MonoBehaviour
     static readonly string[] Signs = { "₽", "$", "€", "£", "¥", "CN¥",
         "₴", "₸", "Br", "zł", "₺", "₹", "₩", "R$", "Fr", "C$", "A$", "kr" };
 
-    readonly MoneyLabels labels = new();
+    MoneyLabels labels;
     GUI_Main gui;
-    textScript words;
+    mainScript main;
     Image original;
     Font native, symbols;
     Button trigger, blocker;
     Text badge;
     readonly Button[] choices = new Button[Codes.Length];
-    int current;
-    string unit, file;
-    float nextCheck;
+    int current, preferred, date;
+    decimal rate;
+    bool comma;
+    string file;
     bool wasEnabled;
 
     void Start()
@@ -31,8 +32,9 @@ internal sealed class CurrencyBar : MonoBehaviour
         try
         {
             gui = GetComponent<mainScript>().guiMain_ ?? FindObjectOfType<GUI_Main>(true);
-            words = GetComponent<mainScript>().tS_ ?? FindObjectOfType<textScript>(true);
+            main = GetComponent<mainScript>();
             var amount = gui.uiObjects[7].GetComponent<Text>();
+            labels = new MoneyLabels(amount);
             native = amount.font;
             var panel = amount.transform.parent;
             original = panel.Find("IconMoney").GetComponent<Image>();
@@ -57,7 +59,7 @@ internal sealed class CurrencyBar : MonoBehaviour
         }
         catch (Exception ex)
         {
-            Log("Currency HUD unavailable (IconMoney, TextMoney, textScript): " + ex.Message);
+            Log("Currency HUD unavailable (IconMoney, TextMoney, GetMoney): " + ex.Message);
             enabled = false;
         }
     }
@@ -71,11 +73,27 @@ internal sealed class CurrencyBar : MonoBehaviour
                 i => Select(i, true));
             blocker.onClick.AddListener(Close);
         }
-        for (int i = 0; i < choices.Length; i++)
-            choices[i].image.color = i == current ? new Color32(131, 192, 230, 255) :
-                new Color32(244, 244, 244, 255);
+        UpdateOptions();
         blocker.transform.SetAsLastSibling();
         blocker.gameObject.SetActive(true);
+    }
+
+    void UpdateOptions()
+    {
+        string code = Codes[current];
+        string number = rate.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture);
+        if (comma) number = number.Replace('.', ',');
+        string period = code == "RUB" && date >= 199207
+            ? $"{date % 100:00}.{date / 100}" : (date / 100).ToString();
+        if (code == "RUB" && date < 199801) code = date < 199201 ? "SUR" : "RUR";
+        blocker.transform.Find("Rate/Value").GetComponent<Text>().text =
+            code == "USD" ? "USD" : $"{period}     1 USD = {number} {code}";
+        for (int i = 0; i < choices.Length; i++)
+        {
+            choices[i].interactable = RateCalendar.Get(Codes[i], date) > 0;
+            choices[i].image.color = i == current ? new Color32(131, 192, 230, 255) :
+                new Color32(244, 244, 244, 255);
+        }
     }
 
     void Close()
@@ -83,10 +101,18 @@ internal sealed class CurrencyBar : MonoBehaviour
         if (blocker) blocker.gameObject.SetActive(false);
     }
 
-    void Select(int index, bool save)
+    void Refresh()
     {
+        date = RateCalendar.Date(main);
+        int index = preferred;
+        decimal next = RateCalendar.Get(Codes[index], date);
+        if (next == 0) { index = Array.IndexOf(Codes, "USD"); next = 1; }
+        bool separator = main.GetMoney(1000, false).Contains(",");
+        if (blocker && blocker.gameObject.activeSelf) UpdateOptions();
+        if (current == index && rate == next && separator == comma) return;
+        rate = next;
+        comma = separator;
         current = index;
-        Close();
         original.enabled = Codes[index] == "USD" && wasEnabled;
         badge.enabled = !original.enabled;
         var sign = Signs[index];
@@ -94,10 +120,17 @@ internal sealed class CurrencyBar : MonoBehaviour
         badge.fontSize = badge.text.Length == 1 ? 24 : 15;
         while (badge.fontSize > 8 && badge.preferredWidth > 19) badge.fontSize--;
         badge.rectTransform.anchoredPosition = Vector2.up * 2;
-        unit = Picker.Supported(native, sign) ? sign : Codes[index];
-        if (unit.Length > 1) unit += " ";
-        words.GetText(7);
-        labels.Apply(words, unit);
+        string unit = Picker.Supported(native, sign) ? sign : Codes[index];
+        labels.Apply(new Exchange(rate, unit, comma));
+        if (blocker && blocker.gameObject.activeSelf) UpdateOptions();
+    }
+
+    void Select(int index, bool save)
+    {
+        if (save && RateCalendar.Get(Codes[index], RateCalendar.Date(main)) == 0) return;
+        preferred = index;
+        Close();
+        Refresh();
         if (!save) return;
         string tmp = file + "." + Guid.NewGuid().ToString("N");
         try
@@ -121,16 +154,14 @@ internal sealed class CurrencyBar : MonoBehaviour
 
     void LateUpdate()
     {
-        if (!trigger || !gui || !words) { enabled = false; return; }
+        if (!trigger || !gui || !main) { enabled = false; return; }
+        if (date != RateCalendar.Date(main)) Refresh();
         if (gui.menuOpen || !trigger.gameObject.activeInHierarchy) Close();
-        if (Time.unscaledTime < nextCheck) return;
-        nextCheck = Time.unscaledTime + 1;
-        if (unit != "$" && words.GetText(7)?.Trim() == "$") labels.Apply(words, unit);
     }
 
     void OnDisable()
     {
-        labels.Restore();
+        labels?.Dispose();
         if (original) original.enabled = wasEnabled;
         if (trigger) Destroy(trigger.gameObject);
         if (blocker) Destroy(blocker.gameObject);

@@ -1,6 +1,6 @@
 # MTSXLoader
 
-[Currencies 1.0.0](docs/Currencies.md) позволяет выбрать одну из 18 валют по значку у баланса.
+[Currencies 1.1.0](docs/Currencies.md) пересчитывает баланс и цены по игровой дате.
 
 [BetterSpeed 1.1.0](docs/BetterSpeed.md) добавляет ×5, ×10 и ×25 в одиночной и сетевой игре.
 

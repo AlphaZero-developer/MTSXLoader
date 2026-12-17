@@ -64,6 +64,16 @@ internal static class Picker
         var blocker = Button(slot.parent, "CurrencyMenu", Vector2.zero, Vector2.zero, Color.clear);
         var root = (RectTransform)blocker.transform;
         root.anchorMax = Vector2.one;
+        var heading = Box(root, "Rate", slot.anchoredPosition + new Vector2(0, 232),
+            new Vector2(280, 27));
+        heading.gameObject.AddComponent<Image>().color = new Color32(27, 105, 154, 255);
+        var rate = Box(heading, "Value", new Vector2(140, 13.5f),
+            new Vector2(274, 25)).gameObject.AddComponent<Text>();
+        rate.font = native;
+        rate.fontStyle = FontStyle.Bold;
+        rate.fontSize = 14;
+        rate.alignment = TextAnchor.MiddleCenter;
+        rate.raycastTarget = false;
         var panel = Box(root, "Options", slot.anchoredPosition + new Vector2(0, 126),
             new Vector2(280, 186));
         panel.gameObject.AddComponent<Image>().color = new Color32(50, 50, 50, 255);
@@ -75,6 +85,9 @@ internal static class Picker
             var cell = Button(panel, codes[i], new Vector2(48 + 92 * (i % 3), 168 - 30 * (i / 3)),
                 new Vector2(91, 29), Color.white);
             choices[i] = cell;
+            var state = cell.colors;
+            state.disabledColor = new Color32(192, 192, 192, 255);
+            cell.colors = state;
             cell.onClick.AddListener(() => select(index));
             var symbol = Sign(cell.transform, symbols, new Vector2(-26, 1),
                 signs[i].Length == 1 ? 18 : signs[i].Length == 2 ? 14 : 12);
