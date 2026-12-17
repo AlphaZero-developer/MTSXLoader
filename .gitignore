@@ -4,6 +4,7 @@ obj/
 /artifacts/eras-*/
 /artifacts/market-*/
 /artifacts/speed-*/
+/artifacts/currency-*/
 *.dll
 *.pdb
 *.sav
