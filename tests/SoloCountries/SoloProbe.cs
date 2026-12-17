@@ -79,6 +79,7 @@ internal sealed class SoloChecks : MonoBehaviour
             else box.Show();
             yield return null;
             var toggles = box.GetComponentsInChildren<Toggle>();
+            BadgeChecks.Lobby(box, toggles, query);
             var row = toggles.FirstOrDefault(t=>t.GetComponentInChildren<Text>().text == "СССР");
             Check(row, "USSR row is present");
             row.OnPointerDown(pointer);
@@ -120,7 +121,9 @@ internal sealed class SoloChecks : MonoBehaviour
         var search = menu.uiObjects[6].GetComponent<InputField>();
         var root = menu.uiObjects[0].transform;
         main.settings_.language = 0;
-        var eras = AppDomain.CurrentDomain.GetAssemblies().Any(a => a.GetName().Name == "CountryEras.mgs");
+        var version = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetName())
+            .FirstOrDefault(a => a.Name == "CountryEras.mgs")?.Version;
+        bool eras = version != null;
         var pointer = new PointerEventData(EventSystem.current);
         main.year = 1995;
         yield return null;
@@ -143,17 +146,19 @@ internal sealed class SoloChecks : MonoBehaviour
             Canvas.ForceUpdateCanvases();
             var ru = main.tS_.GetCountry(8);
             Log($"Rows={root.childCount} country8={main.tS_.GetCountry(8)} size={((RectTransform)root).rect}");
-            Check(root.childCount == 250 &&
-                root.Cast<Transform>().Select(t => t.name).Distinct().Count() == 250,
-                "250 unique rows sandbox=" + sand);
-            for (int id = 0; id <= 250; id++)
+            int count = version >= new Version(1, 3) ? 251 : 250;
+            Check(root.childCount == count &&
+                root.Cast<Transform>().Select(t => t.name).Distinct().Count() == count,
+                $"{count} unique rows sandbox={sand}");
+            for (int id = 0; id <= count; id++)
             {
                 if (id == 65) continue;
                 var row = root.Find(main.tS_.GetCountry(id));
                 if (!row || row.GetChild(2).GetComponent<Image>().sprite != main.guiMain_.flagSprites[id])
                     throw new Exception("Missing name or flag " + id);
             }
-            Check(true, "all flags match");
+            BadgeChecks.Solo(root, !sand);
+            Check(true, "all flags match and are round");
             foreach (var query in new[] { "Зимбабве", "Чили", eras ? "CCCP" : ru, ru })
             {
                 menu.gameObject.SetActive(true);
@@ -176,6 +181,7 @@ internal sealed class SoloChecks : MonoBehaviour
             Check(root.childCount == 250 && root.Find(main.tS_.GetCountry(8)) && !root.Find("СССР") &&
                 root.Cast<Transform>().All(t => t.gameObject.activeSelf) &&
                 ui[6].GetComponent<Text>().text.Trim() == "Россия", "reopen 1991");
+            BadgeChecks.Solo(root, false);
             menu.gameObject.SetActive(false);
             game.SetActive(false);
             yield return null;

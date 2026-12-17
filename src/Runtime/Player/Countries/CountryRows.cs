@@ -3,6 +3,7 @@ using UnityEngine.UI;
 
 namespace Mgs.Host;
 
+[DefaultExecutionOrder(1200)]
 internal sealed class CountryRows : MonoBehaviour
 {
     internal int[] Ids;
@@ -28,8 +29,27 @@ internal sealed class CountryRows : MonoBehaviour
         selectedAt = main.myPubS_;
     }
 
+    // CountryEras may replace dropdown images with rectangular banners after a year change.
+    // Use the game badge for that ID, including any historical variant, after the re-sort.
+    void SyncBadges()
+    {
+        var flags = main.guiMain_.flagSprites;
+        var options = box.options;
+        if (flags == null || Ids.Length != options.Count) return;
+        for (int i = 0; i < options.Count; i++)
+        {
+            var item = options[i];
+            int id = Ids[i];
+            if ((uint)id >= flags.Length || ReferenceEquals(item.image, flags[id])) continue;
+            if (!flags[id]) continue;
+            item.image = flags[id];
+            if (i == box.value) box.captionImage.sprite = item.image;
+        }
+    }
+
     void LateUpdate()
     {
+        if (box && main && main.guiMain_) SyncBadges();
         if (pending < 0 || !main || !main.mpLobbyOpen || !box || !box.IsInteractable()) return;
         if (box.value >= Ids.Length || Ids[box.value] != pending)
         {

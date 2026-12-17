@@ -58,14 +58,8 @@ internal static class WorldCountries
         using var reader = new BinaryReader(typeof(WorldCountries).Assembly.GetManifestResourceStream("Mgs.CountryFlags"));
         foreach (var code in Names.Keys.OrderBy(x => x, StringComparer.Ordinal))
         {
-            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            if (!texture.LoadImage(reader.ReadBytes(reader.ReadInt32()), true)) throw new InvalidDataException(code);
-            texture.wrapMode = TextureWrapMode.Clamp;
-            texture.hideFlags = HideFlags.HideAndDontSave;
-            var sprite = Sprite.Create(texture, new Rect(0,0,48,36), new Vector2(.5f,.5f), 100, 0, SpriteMeshType.FullRect);
-            sprite.name = code;
-            sprite.hideFlags = HideFlags.HideAndDontSave;
-            Images.Add(code, sprite);
+            var bytes = reader.ReadBytes(reader.ReadInt32());
+            Images.Add(code, FlagBadge.Create(code, bytes));
         }
     }
 
@@ -113,7 +107,7 @@ internal static class WorldCountries
         flag.SetParent(parent, false);
         flag.anchorMin = flag.anchorMax = flag.pivot = new Vector2(0, .5f);
         flag.anchoredPosition = new Vector2(left, 0);
-        flag.sizeDelta = new Vector2(16, 12);
+        flag.sizeDelta = new Vector2(16, 16);
         rect.offsetMin = new Vector2(left + 22, rect.offsetMin.y);
         label.alignment = TextAnchor.MiddleLeft;
         label.resizeTextForBestFit = true;

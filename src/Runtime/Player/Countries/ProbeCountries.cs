@@ -27,6 +27,8 @@ public sealed partial class ModTest : ModuleProbe
             Check(rows && rows.GetType().GetField("Ids", Flags).GetValue(rows) is int[] ids &&
                 ids.Length == 250, "CountryEras sorted table");
             Check(copy.options.Count == 250 && copy.options.All(o => o.image && !string.IsNullOrEmpty(o.text)), "250 country flags");
+            Check(copy.options.All(o => o.image.rect.width == o.image.rect.height),
+                "all lobby badges are square");
             Check(copy.options[0].text == "Австралия" && copy.captionText.text == "Япония" &&
                 copy.captionImage.sprite.name == "jp" && Plugin.CountryValue(copy) == 1, "country order and selected identity");
             for (int i = 0; i < copy.options.Count; i++)
