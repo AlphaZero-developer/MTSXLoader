@@ -61,8 +61,8 @@ public sealed partial class Plugin
         text.color = Color.white;
         text.raycastTarget = false;
         text.text = "MTSXLoader " + LoaderVersion +
-            (AddonsEnabled ? "\nAutoAddons " + LoaderVersion : "") +
-            (CountriesEnabled ? "\nCountries " + LoaderVersion : "");
+            (Addons != null ? "\nAutoAddons " + VersionOf(Addons) : "") +
+            (Countries != null ? "\nCountries " + VersionOf(Countries) : "");
         return text;
     }
 }

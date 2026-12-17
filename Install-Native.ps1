@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][string]$Game,[switch]$Apply,[switch]$Uninstall)
+param([Parameter(Mandatory)][string]$Game,[switch]$Apply,[switch]$Uninstall,[switch]$Upgrade)
 $ErrorActionPreference='Stop'
 $root=(Get-Item -LiteralPath $Game).FullName
 $managed='Mad Games Tycoon 2_Data\Managed'
@@ -8,7 +8,8 @@ $manifest=Join-Path $state 'installed.json'
 $dll=Join-Path $root "$managed\Assembly-CSharp.dll"
 $player=Join-Path $PSScriptRoot 'artifacts\player'
 if(!(Test-Path "$player\Mgs.PlayerBuild.dll")){$player=Join-Path $PSScriptRoot 'player'}
-$paths=@("$managed\Mgs.ModApi.dll","$managed\Mgs.Player.dll",'mods\AutoAddons\enabled.flag','mods\Countries\enabled.flag','MgsNative\MTSX.Update.exe')
+$paths=@("$managed\Mgs.ModApi.dll","$managed\Mgs.Player.dll",'mods\AutoAddons\enabled.flag','mods\Countries\enabled.flag','MgsNative\MTSX.Update.exe',
+    'mods\AutoAddons\AutoAddons.dll','mods\Countries\Countries.dll')
 function Get-Digest([string]$File){(Get-FileHash -LiteralPath $File -Algorithm SHA256).Hash}
 function Assert-Closed {
     if(Get-Process 'Mad Games Tycoon 2' -ErrorAction SilentlyContinue){throw 'Close Mad Games Tycoon 2 first'}
@@ -31,6 +32,59 @@ if(Test-Path -LiteralPath $manifest){
         if((Test-Path -LiteralPath $file) -and (Get-Digest $file) -ne $info.Files.$rel){
             throw "Modified after installation: $rel"
         }
+    }
+    if($Upgrade){
+        if($Uninstall -or $hash -ne $info.Patched){throw 'Expected active installation'}
+        $changed=@("$managed\Mgs.Player.dll",'MgsNative\MTSX.Update.exe',
+            'mods\AutoAddons\AutoAddons.dll','mods\Countries\Countries.dll')
+        if($info.Files.($changed[2]) -or $info.Files.($changed[3])){throw 'Already migrated'}
+        foreach($rel in $changed){
+            $src=Join-Path $player (Split-Path $rel -Leaf)
+            if(!(Test-Path -LiteralPath $src -PathType Leaf)){throw "Missing $src"}
+            if($rel.StartsWith('mods') -and !(Test-Path (Split-Path "$root\$rel"))){
+                throw "Missing mod directory for $rel"
+            }
+        }
+        Write-Output 'Split 0.21.0 into loader and independent modules'
+        $changed
+        if(!$Apply){return}
+        Assert-Closed
+        $backup=Join-Path $state ('migration-'+[guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Path $backup|Out-Null
+        $added=@()
+        $replaced=@()
+        try {
+            foreach($rel in $changed){
+                $leaf=Split-Path $rel -Leaf
+                $path=Join-Path $root $rel
+                $temp=Join-Path $backup "$leaf.new"
+                [IO.File]::Copy("$player\$leaf",$temp)
+                $digest=Get-Digest $temp
+                if($info.Files.$rel){
+                    if((Get-Digest $path) -ne $info.Files.$rel){throw "Changed $rel"}
+                    [IO.File]::Replace($temp,$path,"$backup\$leaf")
+                    $replaced+=$rel
+                }else{
+                    [IO.File]::Move($temp,$path)
+                    $added+=$rel
+                }
+                $info.Files|Add-Member -NotePropertyName $rel -NotePropertyValue $digest -Force
+                if((Get-Digest $path) -ne $digest){throw "Write failed $rel"}
+            }
+            $info|ConvertTo-Json|Set-Content "$backup\new.json"
+            Get-FileHash "$backup\new.json"|ConvertTo-Json|Set-Content "$backup\hash.json"
+            Assert-Closed
+            [IO.File]::Replace("$backup\new.json",$manifest,"$backup\installed.json")
+        }catch{
+            foreach($rel in $replaced){
+                $leaf=Split-Path $rel -Leaf
+                [IO.File]::Replace("$backup\$leaf","$root\$rel","$backup\$leaf.failed")
+            }
+            foreach($rel in $added){Remove-Item -LiteralPath "$root\$rel"}
+            throw
+        }
+        Write-Output $backup
+        return
     }
     if(!$Uninstall){
         if($hash -ne $info.Patched -or !(Test-Path "$root\$managed\Mgs.Player.dll") -or
@@ -62,7 +116,7 @@ if(Test-Path -LiteralPath $manifest){
     }
     return
 }
-if($Uninstall){throw 'No tracked installation'}
+if($Uninstall -or $Upgrade){throw 'No tracked installation'}
 if($hash -ne $original){throw 'Unsupported game assembly'}
 foreach($rel in @('BepInEx','winhttp.dll','doorstop_config.ini','MelonLoader','MgsNative\original.bin','MgsNative\patched.sha256')+$paths){
     if(Test-Path -LiteralPath "$root\$rel"){throw "Conflict: $rel"}
@@ -77,6 +131,9 @@ try {
     dotnet "$player\Mgs.PlayerBuild.dll" "$root\$managed" $stage play agents world
     if($LASTEXITCODE){throw 'Player build failed'}
     [IO.File]::Copy("$player\MTSX.Update.exe","$stage\MTSX.Update.exe")
+    foreach($name in 'Countries.dll','AutoAddons.dll'){
+        [IO.File]::Copy("$player\$name","$stage\$name")
+    }
     Assert-Closed
     if((Get-Digest $dll) -ne $original){throw 'Assembly changed'}
     foreach($rel in 'MgsNative','mods','mods\AutoAddons','mods\Countries'){

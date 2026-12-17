@@ -8,44 +8,40 @@ using System.Web.Script.Serialization;
 internal sealed class Release
 {
     const string Repo = "AlphaZero-developer/MTSXLoader";
-    public string tag_name { get; set; }
-    public string body { get; set; }
-    public bool draft { get; set; }
-    public bool prerelease { get; set; }
-    internal string Digest;
+    internal string Id, Digest;
     internal Version Version;
+    internal string FileName => Id == "MTSXLoader" ? "Mgs.Player.dll" : Id + ".dll";
+    internal string Tag => Id == "MTSXLoader" ? "v" + Version : Id + "-v" + Version;
 
-    internal static Release Check(string json, Version installed)
+    internal static Release Check(string catalog, string id, Version installed)
     {
-        var release = new JavaScriptSerializer().Deserialize<Release>(json);
-        if (release.draft || release.prerelease || release.tag_name == null ||
-            !release.tag_name.StartsWith("v") ||
-            !Version.TryParse(release.tag_name.Substring(1), out var next) ||
-            next.Build < 0 || next.Revision >= 0 || release.tag_name != "v" + next ||
-            next <= installed) return null;
-        var line = Array.Find((release.body ?? "").Split('\n'),
-            s => s.StartsWith("MTSX1 ", StringComparison.Ordinal));
-        var fields = (line ?? "").Trim().Split(' ');
-        if (fields.Length != 4 || fields[1] != next.ToString() || fields[2].Length != 64) throw new InvalidDataException();
+        if (id != "MTSXLoader" && id != "AutoAddons" && id != "Countries")
+            throw new InvalidDataException("Unknown component");
+        var line = Array.Find(catalog.Split('\n'),
+            s => s.StartsWith("MTSX2 " + id + " ", StringComparison.Ordinal));
+        if (line == null) return null;
+        var fields = line.Trim().Split(' ');
+        if (fields.Length != 5 || !Version.TryParse(fields[2], out var next) ||
+            next.Build < 0 || next.Revision >= 0 || next.ToString() != fields[2] ||
+            fields[3].Length != 64) throw new InvalidDataException();
+        if (next <= installed) return null;
         using var key = new RSACryptoServiceProvider();
         using var xml = new StreamReader(typeof(Release).Assembly.GetManifestResourceStream("PublicKey"));
         key.FromXmlString(xml.ReadToEnd());
-        var bytes = Encoding.ASCII.GetBytes("MTSX1 " + next + " " + fields[2]);
-        if (!key.VerifyData(bytes, SHA256.Create(), Convert.FromBase64String(fields[3])))
+        var bytes = Encoding.ASCII.GetBytes(string.Join(" ", fields, 0, 4));
+        using var sha = SHA256.Create();
+        if (!key.VerifyData(bytes, sha, Convert.FromBase64String(fields[4])))
             throw new CryptographicException();
-        release.Digest = fields[2];
-        release.Version = next;
-        return release;
+        return new Release { Id = id, Digest = fields[3], Version = next };
     }
 
-    internal static Release Latest(Version installed) =>
-        Check(Encoding.UTF8.GetString(Get("https://api.github.com/repos/" + Repo +
-            "/releases/latest", 256 * 1024, false)), installed);
+    internal static string Catalog() => Encoding.UTF8.GetString(Get(
+        "https://raw.githubusercontent.com/" + Repo + "/main/updates.txt", 16384, false));
 
     internal byte[] Download()
     {
-        var bytes = Get("https://github.com/" + Repo + "/releases/download/" + tag_name +
-            "/Mgs.Player.dll", 16 * 1024 * 1024, true);
+        var bytes = Get("https://github.com/" + Repo + "/releases/download/" + Tag +
+            "/" + FileName, 16 * 1024 * 1024, true);
         if (Hash(bytes) != Digest) throw new InvalidDataException("Package hash mismatch");
         return bytes;
     }

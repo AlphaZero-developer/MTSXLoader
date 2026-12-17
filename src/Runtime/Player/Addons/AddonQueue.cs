@@ -4,14 +4,15 @@ using UnityEngine;
 
 namespace Mgs.Host;
 
-public sealed partial class Plugin
+public sealed partial class AutoAddons : IAddonModule
 {
-    static partial void ResetAddonOrders() => AddonQueue.Clear();
-    public static void AddonPicker(Menu_Dev_AddonSelectGame __instance, mainScript ___mS_, roomScript __0)
+    public void Clear() => AddonQueue.Clear();
+    public void Tick(float time) => AddonQueue.Tick(time);
+    public void AddonPicker(Menu_Dev_AddonSelectGame __instance, mainScript ___mS_, roomScript __0)
     {
         AddonQueue.Current = null;
         var existing = __instance.GetComponentInChildren<AddonControls>(true);
-        bool enabled = AddonsEnabled && ___mS_ && !___mS_.multiplayer && __0;
+        bool enabled = ___mS_ && !___mS_.multiplayer && __0;
         if (existing) existing.gameObject.SetActive(enabled);
         if (!enabled) return;
         try
@@ -23,7 +24,7 @@ public sealed partial class Plugin
         catch (Exception ex) { Debug.LogWarning("Addon picker: " + ex); }
     }
 
-    public static bool AddonStarted(Menu_Dev_AddonDo menu, gameScript game)
+    public bool AddonStarted(Menu_Dev_AddonDo menu, gameScript game)
     {
         try { AddonQueue.Started(menu, game); }
         catch (Exception ex) { Debug.LogWarning("Addon template: " + ex); }
@@ -113,4 +114,3 @@ internal sealed partial class AddonQueue
         finally { replay = null; }
     }
 }
-

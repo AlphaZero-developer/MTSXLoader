@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Mgs.Host;
 
-internal sealed partial class PlayerProbe
+public sealed partial class ModTest
 {
     void RenderAddons(AddonControls c)
     {

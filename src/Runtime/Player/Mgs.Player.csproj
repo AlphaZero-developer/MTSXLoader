@@ -2,15 +2,14 @@
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
     <LangVersion>latest</LangVersion>
-    <Version>0.21.0</Version>
+    <Version>0.22.0</Version>
     <AssemblyVersion>0.20.0.0</AssemblyVersion>
     <FileVersion>$(Version).0</FileVersion>
     <Managed>$(MgtGame)\Mad Games Tycoon 2_Data\Managed</Managed>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Host/Selection.cs;../Host/Panel.cs;../Host/Hooks.cs;../Host/Journal.cs;../Host/Company.cs;../Host/Payroll.cs;../Host/Simulation/Departments.cs;../Host/Simulation/Pricing.cs;../Host/Simulation/Platforms.cs;../Host/Simulation/Production.cs;../Host/Simulation/Agents.cs;../Host/Simulation/AgentDetails.cs;../Host/Assets/DeskVisual.cs" />
-    <EmbeddedResource Include="Countries/Names.tsv" LogicalName="Mgs.CountryNames" />
-    <EmbeddedResource Include="Countries/Flags.bin" LogicalName="Mgs.CountryFlags" />
+    <Compile Remove="Addons/**/*.cs;Countries/**/*.cs" />
     <ProjectReference Include="../Api/Mgs.ModApi.csproj" />
     <Reference Include="$(Managed)\Assembly-CSharp.dll;$(Managed)\Assembly-CSharp-firstpass.dll;$(Managed)\UnityEngine.dll;$(Managed)\UnityEngine.CoreModule.dll;$(Managed)\UnityEngine.ImageConversionModule.dll;$(Managed)\UnityEngine.UI.dll;$(Managed)\UnityEngine.UIModule.dll;$(Managed)\UnityEngine.IMGUIModule.dll;$(Managed)\UnityEngine.TextRenderingModule.dll" Private="false" />
   </ItemGroup>

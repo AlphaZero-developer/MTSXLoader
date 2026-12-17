@@ -7,43 +7,36 @@ internal static class Check
 {
     static void Main(string[] args)
     {
-        var current = new Version(0, 20, 0);
         ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-        if (args.Length == 0)
+        var catalog = args.Length == 0 ? Release.Catalog() : File.ReadAllText(args[0]);
+        foreach (var id in new[] { "AutoAddons", "Countries", "MTSXLoader" })
         {
-            var remote = Release.Latest(current);
-            Console.WriteLine("GitHub " + remote.Version + " bytes=" + remote.Download().Length);
-            return;
-        }
-        var json = File.ReadAllText(args[0]);
-        var release = Release.Check(json, current);
-        var bytes = File.ReadAllBytes(args[1]);
-        if (release.Digest != Release.Hash(bytes) ||
-            Program.Installed(args[1]) != release.Version ||
-            Release.Check(json, release.Version) != null ||
-            Release.Check(json, new Version(99,0,0)) != null)
-            throw new Exception("Invalid release comparison");
-        try
-        {
-            Release.Check(json.Replace(release.Digest, new string('0',64)), current);
-            throw new Exception("Accepted altered digest");
-        }
-        catch (CryptographicException) { }
-        Console.WriteLine("PASS signature, tampering, equal and older versions");
-        if (args.Length == 3 && args[2] == "apply")
-        {
-            if (Path.GetFileName(Path.GetDirectoryName(AppDomain.CurrentDomain.BaseDirectory.TrimEnd(
-                Path.DirectorySeparatorChar))) != "MTSX-test") throw new Exception("Test folder only");
-            var changed = (byte[])bytes.Clone();
-            changed[0] ^= 1;
-            try
+            var old = new Version(0,0,0);
+            var release = Release.Check(catalog, id, old) ?? throw new Exception(id);
+            if (Release.Check(catalog, id, release.Version) != null ||
+                Release.Check(catalog, id, new Version(99,0,0)) != null)
+                throw new Exception("Invalid release comparison");
+            var file = release.FileName;
+            if (args.Length == 0) release.Download();
+            else
             {
-                Program.Apply(release, changed);
-                throw new Exception("Accepted altered DLL");
+                string path = Path.Combine(args[1], file);
+                if (release.Digest != Release.Hash(File.ReadAllBytes(path)) ||
+                    Program.Installed(path) != release.Version) throw new Exception(file);
             }
-            catch (InvalidDataException) { }
-            Program.Apply(release, bytes);
-            Console.WriteLine("PASS apply");
+            void Reject(string tampered)
+            {
+                try
+                {
+                    Release.Check(tampered, id, old);
+                    throw new Exception("Accepted altered package for " + id);
+                }
+                catch (CryptographicException) { }
+            }
+            Reject(catalog.Replace(release.Digest, new string('0',64)));
+            if (id == "AutoAddons")
+                Reject(catalog.Replace("AutoAddons", "Off").Replace("Countries", "AutoAddons"));
+            Console.WriteLine("PASS " + file + " " + release.Version);
         }
     }
 }

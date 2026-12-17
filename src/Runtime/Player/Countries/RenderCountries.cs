@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Mgs.Host;
 
-internal sealed partial class PlayerProbe
+public sealed partial class ModTest
 {
     void RenderCountries(Dropdown copy)
     {

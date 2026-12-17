@@ -123,4 +123,3 @@ internal sealed class AddonControls : MonoBehaviour
         Count.gameObject.SetActive(true);
     }
 }
-

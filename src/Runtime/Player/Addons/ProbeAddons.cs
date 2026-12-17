@@ -4,9 +4,9 @@ using UnityEngine.UI;
 
 namespace Mgs.Host;
 
-internal sealed partial class PlayerProbe
+public sealed partial class ModTest : ModuleProbe
 {
-    void TestAddons()
+    public override void Run()
     {
         var picker = Resources.FindObjectsOfTypeAll<Menu_Dev_AddonSelectGame>().First();
         var menu = Resources.FindObjectsOfTypeAll<Menu_Dev_AddonDo>().First();

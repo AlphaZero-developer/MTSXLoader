@@ -71,4 +71,3 @@ internal sealed partial class AddonTemplate
         finally { previous.Apply(previous.title); }
     }
 }
-

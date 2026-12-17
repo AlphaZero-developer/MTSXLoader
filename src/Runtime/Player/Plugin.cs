@@ -10,7 +10,7 @@ public sealed partial class Plugin : MonoBehaviour
     internal static Runtime Mods;
     internal static readonly Panel Panel = new();
     internal static bool Solo(mainScript main) => Mods != null && Mods.Count > 0 && main && !main.multiplayer;
-    internal static string Root => Path.GetDirectoryName(Application.dataPath);
+    public static string Root => Path.GetDirectoryName(Application.dataPath);
     Journal journal;
 
     public static void Boot()
@@ -85,7 +85,7 @@ public sealed partial class Plugin : MonoBehaviour
 
     void LateUpdate()
     {
-        AddonQueue.Tick(Time.unscaledTime);
+        Addons?.Tick(Time.unscaledTime);
         Mods.Tick();
         Panel.Tick();
         UpdateMenu();
@@ -93,7 +93,7 @@ public sealed partial class Plugin : MonoBehaviour
 
     void OnDestroy()
     {
-        AddonQueue.Clear();
+        Addons?.Clear();
         Selection.Reset();
         DeskVisual.ClearCache();
         if (Mods?.Recording is PolicyRecorder recorder)
@@ -108,4 +108,3 @@ public sealed partial class Plugin : MonoBehaviour
         journal?.Write("STOP");
     }
 }
-

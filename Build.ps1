@@ -10,6 +10,10 @@ try {
     Invoke-Build publish tools/Player -c Release -o player
     Invoke-Build build tools/Updater -c Release
     Invoke-Build build src/Runtime/Player -c Release
+    Invoke-Build build src/Runtime/Player/Addons -c Release
+    Invoke-Build build src/Runtime/Player/Countries -c Release
+    Copy-Item src/Runtime/Player/Addons/bin/Release/net472/AutoAddons.dll player -Force
+    Copy-Item src/Runtime/Player/Countries/bin/Release/net472/Countries.dll player -Force
     Copy-Item src/Runtime/Player/bin/Release/net472/Mgs.*.dll player -Force
     Copy-Item tools/Updater/bin/Release/net472/MTSX.Update.exe player -Force
 } finally { Pop-Location }

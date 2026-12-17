@@ -8,11 +8,10 @@ using Object = UnityEngine.Object;
 
 namespace Mgs.Host;
 
-public sealed partial class Plugin
+public sealed partial class AutoAddons
 {
-    static partial void AddonState(mainScript main, string file, bool save)
+    public void AddonState(mainScript main, string file, bool save)
     {
-        if (!AddonsEnabled) return;
         try { AddonQueue.Transfer(main, file, save); }
         catch (Exception ex)
         {

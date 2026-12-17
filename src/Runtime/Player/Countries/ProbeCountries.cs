@@ -4,32 +4,10 @@ using UnityEngine.UI;
 
 namespace Mgs.Host;
 
-internal sealed partial class PlayerProbe
+public sealed partial class ModTest : ModuleProbe
 {
-    System.Collections.IEnumerator LoadCountries()
+    public override void Run()
     {
-        UnityEngine.SceneManagement.SceneManager.LoadScene(2);
-        for (int i = 0; i < 120; i++)
-        {
-            yield return null;
-            if (Resources.FindObjectsOfTypeAll<mpMain>().Length != 0) break;
-        }
-        try { TestCountries(); Write("COMPLETE"); }
-        catch (System.Exception ex) { Write("FAIL " + ex); }
-        quit = 3;
-    }
-
-    void TestCountries()
-    {
-        var start = Resources.FindObjectsOfTypeAll<Menu_Start>().First();
-        var label = Plugin.AttachVersion(start);
-        var original = start.uiObjects[0].GetComponent<RectTransform>();
-        Write($"MENU {start.GetComponent<RectTransform>().rect} native={original.anchorMin} {original.anchoredPosition} {original.rect}");
-        Check(label == Plugin.AttachVersion(start) && !label.raycastTarget &&
-            label.text.Contains("MTSXLoader ") && label.text.Contains("Countries ") &&
-            label.text.Contains("AutoAddons "), "MENU versions");
-        PreviewMenu(start);
-        TestAddons();
         var menus = Resources.FindObjectsOfTypeAll<mpMain>();
         Check(menus.Length > 0, "COUNTRIES menus=" + menus.Length);
         foreach (var menu in menus)
@@ -45,6 +23,9 @@ internal sealed partial class PlayerProbe
             copy.gameObject.SetActive(true);
             copy.onValueChanged = new Dropdown.DropdownEvent();
             WorldCountries.Fill(copy, 9, 1, true);
+            var rows = copy.GetComponent("CountryRows");
+            Check(rows && rows.GetType().GetField("Ids", Flags).GetValue(rows) is int[] ids &&
+                ids.Length == 250, "CountryEras sorted table");
             Check(copy.options.Count == 250 && copy.options.All(o => o.image && !string.IsNullOrEmpty(o.text)), "250 country flags");
             Check(copy.options[0].text == "Австралия" && copy.captionText.text == "Япония" &&
                 copy.captionImage.sprite.name == "jp" && Plugin.CountryValue(copy) == 1, "country order and selected identity");

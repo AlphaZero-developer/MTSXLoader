@@ -16,7 +16,8 @@ internal static class Program
     static string Local(string path) => Path.Combine(State, path);
     static string Game(string path) => Path.Combine(Root, path);
     static string Hash(string path) => Release.Hash(File.ReadAllBytes(path));
-    static void Log(string text) => File.WriteAllText(Local("update.log"), DateTime.UtcNow.ToString("O") + " " + text);
+    static void Log(string text) => File.AppendAllText(Local("update.log"),
+        DateTime.UtcNow.ToString("O") + " " + text + Environment.NewLine);
 
     static bool Disabled() => File.Exists(Local("offline.flag")) ||
         File.Exists(Game(@"mods\safe-mode.flag"));
@@ -25,7 +26,7 @@ internal static class Program
     {
         foreach (var path in new[] { Root, State, Game("Mad Games Tycoon 2_Data"), Game(Managed),
             Game(Player), Game(Managed + @"\Assembly-CSharp.dll"), Local("installed.json"),
-            Local("update.log"), Local("previous.dll"), Local("previous.json") })
+            Local("update.log") })
             if ((File.Exists(path) || Directory.Exists(path)) &&
                 (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
                 throw new IOException("Unexpected link");
@@ -37,7 +38,6 @@ internal static class Program
         var info = Json.Deserialize<Dictionary<string,object>>(File.ReadAllText(Local("installed.json")));
         var files = (Dictionary<string,object>)info["Files"];
         if ((string)info["Patched"] != Hash(Game(Managed + @"\Assembly-CSharp.dll")) ||
-            (string)files[Player] != Hash(Game(Player)) ||
             (string)files[@"MgsNative\MTSX.Update.exe"] != Hash(Local("MTSX.Update.exe")) ||
             (string)files[Managed + @"\Mgs.ModApi.dll"] != Hash(Game(Managed + @"\Mgs.ModApi.dll")))
             throw new InvalidDataException("Local installation changed");
@@ -56,20 +56,36 @@ internal static class Program
         {
             ValidatePaths();
             if (Disabled()) return 0;
-            if (args.Length != 1 || !int.TryParse(args[0], out int id)) return 1;
-            using var game = Process.GetProcessById(id);
+            if (args.Length != 1 || !int.TryParse(args[0], out int pid)) return 1;
+            using var game = Process.GetProcessById(pid);
             if (!string.Equals(game.MainModule.FileName, Game("Mad Games Tycoon 2.exe"),
                 StringComparison.OrdinalIgnoreCase)) return 1;
             Verify();
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-            var current = Installed(Game(Player));
-            Log("Checking " + current);
-            var next = Release.Latest(current);
-            if (next == null) { Log("Current " + current); return 0; }
-            var bytes = next.Download();
-            Log("Verified " + next.Version + ". Waiting for game exit.");
-            game.WaitForExit();
-            if (!Disabled()) Apply(next, bytes);
+            File.WriteAllText(Local("update.log"), "");
+            var catalog = Release.Catalog();
+            var updates = new List<Action>();
+            foreach (var id in new[] { "MTSXLoader", "AutoAddons", "Countries" })
+            {
+                try
+                {
+                    if (!Enabled(id)) continue;
+                    var current = Installed(Game(Target(id)));
+                    var next = Release.Check(catalog, id, current);
+                    if (next == null) { Log(id + " current " + current); continue; }
+                    VerifyTarget(id);
+                    var bytes = next.Download();
+                    Log(id + " verified " + next.Version + ". Waiting for game exit.");
+                    updates.Add(() => Apply(next, bytes));
+                }
+                catch (Exception ex) { Log(id + " skipped " + ex.Message); }
+            }
+            if (updates.Count > 0) game.WaitForExit();
+            foreach (var update in updates)
+            {
+                try { update(); }
+                catch (Exception ex) { Log("Skipped " + ex.Message); }
+            }
             return 0;
         }
         catch (Exception ex)
@@ -80,13 +96,42 @@ internal static class Program
         }
     }
 
-    internal static void Apply(Release next, byte[] bytes)
+    static string Target(string id) => id == "MTSXLoader" ? Player :
+        Path.Combine("mods", id, id + ".dll");
+
+    static bool Enabled(string id)
+    {
+        var target = Game(Target(id));
+        if (Disabled() || !File.Exists(target)) return false;
+        if (id == "MTSXLoader") return true;
+        var dir = Path.GetDirectoryName(target);
+        return !File.Exists(Path.Combine(dir, "disabled.flag")) &&
+            !File.Exists(Path.Combine(dir, "offline.flag"));
+    }
+
+    static Dictionary<string,object> VerifyTarget(string id)
     {
         var info = Verify();
-        if (Release.Hash(bytes) != next.Digest || Installed(Game(Player)) >= next.Version)
+        string path = Target(id);
+        foreach (var file in new[] { Game("mods"), Path.GetDirectoryName(Game(path)), Game(path),
+            Local(id + ".previous.dll"), Local(id + ".previous.json") })
+            if ((Directory.Exists(file) || File.Exists(file)) &&
+                (File.GetAttributes(file) & FileAttributes.ReparsePoint) != 0)
+                throw new IOException("Unexpected link");
+        var files = (Dictionary<string,object>)info["Files"];
+        if (!files.ContainsKey(path) || (string)files[path] != Hash(Game(path)))
+            throw new InvalidDataException(id + " was modified or unmanaged");
+        return info;
+    }
+
+    internal static void Apply(Release next, byte[] bytes)
+    {
+        var info = VerifyTarget(next.Id);
+        var path = Target(next.Id);
+        if (Release.Hash(bytes) != next.Digest || Installed(Game(path)) >= next.Version)
             throw new InvalidDataException("Invalid update");
         var files = (Dictionary<string,object>)info["Files"];
-        files[Player] = next.Digest;
+        files[path] = next.Digest;
         string tmp = Local(Guid.NewGuid().ToString("N"));
         string manifest = Local("installed.json");
         bool replaced = false, recorded = false;
@@ -96,19 +141,20 @@ internal static class Program
             if (Installed(tmp) != next.Version || Hash(tmp) != next.Digest)
                 throw new InvalidDataException("Wrong version");
             File.WriteAllText(tmp + ".json", Json.Serialize(info));
-            if (Process.GetProcessesByName("Mad Games Tycoon 2").Any() || Disabled()) return;
-            Verify();
-            File.Replace(tmp, Game(Player), Local("previous.dll"));
+            if (Process.GetProcessesByName("Mad Games Tycoon 2").Any() || !Enabled(next.Id))
+                throw new IOException("Game running or update disabled");
+            VerifyTarget(next.Id);
+            File.Replace(tmp, Game(path), Local(next.Id + ".previous.dll"));
             replaced = true;
-            File.Replace(tmp + ".json", manifest, Local("previous.json"));
+            File.Replace(tmp + ".json", manifest, Local(next.Id + ".previous.json"));
             recorded = true;
-            Verify();
-            Log("Installed " + next.Version);
+            VerifyTarget(next.Id);
+            Log(next.Id + " installed " + next.Version);
         }
         catch
         {
-            if (recorded) File.Replace(Local("previous.json"), manifest, null);
-            if (replaced) File.Replace(Local("previous.dll"), Game(Player), null);
+            if (recorded) File.Replace(Local(next.Id + ".previous.json"), manifest, null);
+            if (replaced) File.Replace(Local(next.Id + ".previous.dll"), Game(path), null);
             throw;
         }
         finally

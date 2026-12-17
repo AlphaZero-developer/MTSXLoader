@@ -19,7 +19,7 @@ internal static class WorldCountries
 
     static WorldCountries()
     {
-        using var reader = new StreamReader(typeof(Plugin).Assembly.GetManifestResourceStream("Mgs.CountryNames"));
+        using var reader = new StreamReader(typeof(WorldCountries).Assembly.GetManifestResourceStream("Mgs.CountryNames"));
         string line;
         while ((line = reader.ReadLine()) != null)
         {
@@ -51,7 +51,7 @@ internal static class WorldCountries
     {
         if (Images.TryGetValue("us", out var us) && us) return;
         Images.Clear();
-        using var reader = new BinaryReader(typeof(Plugin).Assembly.GetManifestResourceStream("Mgs.CountryFlags"));
+        using var reader = new BinaryReader(typeof(WorldCountries).Assembly.GetManifestResourceStream("Mgs.CountryFlags"));
         foreach (var code in Names.Keys.OrderBy(x => x, StringComparer.Ordinal))
         {
             var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
