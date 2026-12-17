@@ -54,7 +54,7 @@ internal sealed class MarketChecks : MonoBehaviour
             BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { menu });
         Log("MENU " + label.text.Replace("\n", " "));
         if (label.text.Contains("MarketEvents 1.1.0") == baseline ||
-            !label.text.Contains("MTSXLoader 0.25.0")) throw new Exception("Menu versions");
+            !label.text.Contains("MTSXLoader 0.26.0")) throw new Exception("Menu versions");
         if (!File.Exists(Path.Combine(dir, "network.txt")))
         {
             var probe = (MonoBehaviour)gameObject.AddComponent(

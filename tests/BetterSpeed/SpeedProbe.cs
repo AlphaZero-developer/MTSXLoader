@@ -43,6 +43,15 @@ internal sealed class SpeedChecks : MonoBehaviour
 
     IEnumerator Run()
     {
+        var menu = Resources.FindObjectsOfTypeAll<Menu_Start>().First();
+        var plugin = AppDomain.CurrentDomain.GetAssemblies()
+            .Single(a => a.GetName().Name == "Mgs.Player").GetType("Mgs.Host.Plugin");
+        var label = (Text)plugin.GetMethod("AttachVersion",
+            BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { menu });
+        Log("MENU " + label.text.Replace("\n", " "));
+        if (!label.text.Contains("BetterSpeed 1.1.0") || !label.text.Contains("MTSXLoader 0.26.0")
+            || label.preferredHeight > label.rectTransform.rect.height) throw new Exception("Menu");
+        SpeedPreview.Render(menu.transform, true);
         var gui = FindObjectOfType<GUI_Main>(true);
         var main = FindObjectOfType<mainScript>();
         var parent = gui.uiObjects[205].transform.parent;
@@ -55,6 +64,14 @@ internal sealed class SpeedChecks : MonoBehaviour
         var clock = typeof(mainScript).GetMethod("UpdateTime",
             BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
         var row = new[]{5,10,25}.Select(x=>parent.Find("BetterSpeed"+x)).ToArray();
+        var path = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Application.dataPath),
+            "network.txt");
+        if (System.IO.File.Exists(path))
+        {
+            var test = SpeedNetwork.Run(main, row, System.IO.File.ReadAllLines(path), Log);
+            while (test.MoveNext()) yield return test.Current;
+            yield break;
+        }
         foreach(var factor in new[]{1,5,10,25,1})
         {
             if(factor==1) gui.uiObjects[204].GetComponent<Button>().onClick.Invoke();
@@ -78,12 +95,6 @@ internal sealed class SpeedChecks : MonoBehaviour
                 throw new Exception("Fast indicator");
             if (row.Any(x => !x.gameObject.activeInHierarchy)) throw new Exception("Hidden");
         }
-        main.multiplayer = true;
-        yield return null;
-        if (row.Any(x => x.gameObject.activeSelf)) throw new Exception("Network controls");
-        main.multiplayer = false;
-        yield return null;
-        if (row.Any(x => !x.gameObject.activeSelf)) throw new Exception("Restore");
         gui.uiObjects[205].GetComponent<Button>().onClick.Invoke();
         yield return null;
         if (main.GetGameSpeed() != 3 || !gui.uiObjects[14].GetComponent<Image>().enabled)

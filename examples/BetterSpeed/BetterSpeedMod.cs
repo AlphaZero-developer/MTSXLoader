@@ -7,11 +7,13 @@ namespace BetterSpeed;
 public sealed class BetterSpeedMod : Mod
 {
     public override string Id => "mgs.better-speed";
+    public static bool Active { get; private set; }
     SpeedBar bar;
     Context host;
 
     public override void Load(Context context)
     {
+        Active = true;
         host = context;
         SceneManager.sceneLoaded += Attach;
         Attach(SceneManager.GetActiveScene(), LoadSceneMode.Single);
@@ -33,6 +35,7 @@ public sealed class BetterSpeedMod : Mod
             bar.enabled = false;
             Object.Destroy(bar);
         }
+        Active = false;
         host = null;
     }
 }

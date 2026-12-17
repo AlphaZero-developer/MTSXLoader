@@ -36,6 +36,10 @@ internal sealed class SpeedBar : MonoBehaviour
         }
     }
 
+    bool CanChange() => fast.isActiveAndEnabled && fast.IsInteractable() &&
+        (!main.multiplayer || (main.mpCalls_ && (main.mpCalls_.isServer ||
+            (main.mpCalls_.isClient && main.settings_allGamespeed))));
+
     void Add(int index, RectTransform stock, Font font)
     {
         int factor = factors[index];
@@ -62,7 +66,7 @@ internal sealed class SpeedBar : MonoBehaviour
         button.navigation = new Navigation { mode = Navigation.Mode.None };
         button.onClick.AddListener(() =>
         {
-            if (!main.multiplayer && fast.isActiveAndEnabled && fast.IsInteractable())
+            if (CanChange())
                 gui.BUTTON_GameSpeed(factor);
         });
         var label = new GameObject("Value", typeof(RectTransform), typeof(Text));
@@ -89,10 +93,16 @@ internal sealed class SpeedBar : MonoBehaviour
         for (int i = 0; i < buttons.Length; i++)
         {
             var button = buttons[i];
-            bool visible = fast.isActiveAndEnabled && !main.multiplayer;
+            bool visible = fast.isActiveAndEnabled;
             if (button.gameObject.activeSelf != visible) button.gameObject.SetActive(visible);
             if (!visible) continue;
-            button.interactable = fast.IsInteractable();
+            button.interactable = CanChange();
+            var board = gui.uiObjects[206];
+            var slot = (RectTransform)gui.uiObjects[203 + i].transform;
+            var offset = main.multiplayer && board && board.activeInHierarchy
+                ? ((RectTransform)board.transform).rect.height + 2 : 0;
+            ((RectTransform)button.transform).anchoredPosition =
+                slot.anchoredPosition + Vector2.up * (39 + offset);
             bool selected = speed == factors[i];
             if (selected) hideFast = true;
             button.image.color = selected ? new Color32(131, 192, 230, 255)

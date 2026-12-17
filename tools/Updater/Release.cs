@@ -15,7 +15,7 @@ internal sealed class Release
     {
         "MTSXLoader" => "Mgs.Player.dll",
         "MTSXUpdater" => "MTSX.Update.exe",
-        "CountryEras" or "MarketEvents" => id + ".mgs.dll",
+        "CountryEras" or "MarketEvents" or "BetterSpeed" => id + ".mgs.dll",
         "AutoAddons" or "Countries" => id + ".dll",
         _ => throw new InvalidDataException("Unknown component")
     };

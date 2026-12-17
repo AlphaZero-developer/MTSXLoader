@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <LangVersion>latest</LangVersion>
     <AssemblyName>BetterSpeed.mgs</AssemblyName>
     <Managed>$(MgtGame)\Mad Games Tycoon 2_Data\Managed</Managed>
