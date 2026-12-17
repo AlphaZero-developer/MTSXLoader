@@ -1,0 +1,10 @@
+bin/
+obj/
+/player/
+*.dll
+*.pdb
+*.sav
+*.local.json
+*.log
+*.pfx
+*.key

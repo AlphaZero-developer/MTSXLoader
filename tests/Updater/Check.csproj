@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <StartupObject>Check</StartupObject>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.Web.Extensions" />
+    <Compile Include="../../tools/Updater/*.cs" />
+    <EmbeddedResource Include="../../tools/Updater/PublicKey.xml" LogicalName="PublicKey" />
+  </ItemGroup>
+</Project>

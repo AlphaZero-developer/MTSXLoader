@@ -1,0 +1,121 @@
+param([Parameter(Mandatory)][string]$Game,[switch]$Apply,[switch]$Uninstall)
+$ErrorActionPreference='Stop'
+$root=(Get-Item -LiteralPath $Game).FullName
+$managed='Mad Games Tycoon 2_Data\Managed'
+$original='6E7245D178C4C3213B45E627E89BD4A2051A172357BB439EDC2680892D5CFD8C'
+$state=Join-Path $root 'MgsNative'
+$manifest=Join-Path $state 'installed.json'
+$dll=Join-Path $root "$managed\Assembly-CSharp.dll"
+$player=Join-Path $PSScriptRoot 'artifacts\player'
+if(!(Test-Path "$player\Mgs.PlayerBuild.dll")){$player=Join-Path $PSScriptRoot 'player'}
+$paths=@("$managed\Mgs.ModApi.dll","$managed\Mgs.Player.dll",'mods\AutoAddons\enabled.flag','mods\Countries\enabled.flag','MgsNative\MTSX.Update.exe')
+function Get-Digest([string]$File){(Get-FileHash -LiteralPath $File -Algorithm SHA256).Hash}
+function Assert-Closed {
+    if(Get-Process 'Mad Games Tycoon 2' -ErrorAction SilentlyContinue){throw 'Close Mad Games Tycoon 2 first'}
+}
+Assert-Closed
+if(!(Test-Path -LiteralPath "$root\Mad Games Tycoon 2.exe") -or
+    (Get-Content -LiteralPath "$root\steam_appid.txt" -Raw).Trim() -ne '1342330'){throw 'Unexpected Steam game'}
+foreach($rel in @('.','Mad Games Tycoon 2_Data',$managed,'mods','mods\AutoAddons','mods\Countries',
+    'MgsNative','MgsNative\patched.sha256','MgsNative\original.bin','MgsNative\installed.json',"$managed\Assembly-CSharp.dll")+$paths){
+    $item=Get-Item -LiteralPath (Join-Path $root $rel) -Force -ErrorAction SilentlyContinue
+    if($item -and ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw "Unexpected link $rel"}
+}
+$hash=Get-Digest $dll
+if(Test-Path -LiteralPath $manifest){
+    $info=Get-Content -LiteralPath $manifest -Raw|ConvertFrom-Json
+    if((Get-Digest "$state\original.bin") -ne $original){throw 'Backup mismatch'}
+    if($hash -notin @($info.Patched,$original)){throw 'Game updated. No files replaced.'}
+    foreach($rel in $paths){
+        $file=Join-Path $root $rel
+        if((Test-Path -LiteralPath $file) -and (Get-Digest $file) -ne $info.Files.$rel){
+            throw "Modified after installation: $rel"
+        }
+    }
+    if(!$Uninstall){
+        if($hash -ne $info.Patched -or !(Test-Path "$root\$managed\Mgs.Player.dll") -or
+            !(Test-Path "$root\$managed\Mgs.ModApi.dll")){throw 'Incomplete installation. Run -Uninstall -Apply first.'}
+        Write-Output 'Already installed'
+        return
+    }
+    Write-Output 'Restore original assembly and remove tracked SDK files. Keep custom mods.'
+    if(!$Apply){return}
+    if($hash -ne $original){
+        $temp=Join-Path $state ([guid]::NewGuid().ToString())
+        [IO.File]::Copy("$state\original.bin",$temp)
+        [IO.File]::Replace($temp,$dll,"$state\removed.bin")
+    }
+    foreach($rel in $paths){
+        if(!$info.Files.$rel){continue}
+        $file=Join-Path $root $rel
+        if(Test-Path -LiteralPath $file){Remove-Item -LiteralPath $file}
+    }
+    foreach($name in 'removed.bin','patched.sha256','installed.json','original.bin'){
+        $file=Join-Path $state $name
+        if(Test-Path -LiteralPath $file){Remove-Item -LiteralPath $file}
+    }
+    foreach($dir in 'mods\AutoAddons','mods\Countries','mods','MgsNative'){
+        $path=Join-Path $root $dir
+        if((Test-Path -LiteralPath $path) -and !(Get-ChildItem -LiteralPath $path -Force)){
+            [IO.Directory]::Delete($path)
+        }
+    }
+    return
+}
+if($Uninstall){throw 'No tracked installation'}
+if($hash -ne $original){throw 'Unsupported game assembly'}
+foreach($rel in @('BepInEx','winhttp.dll','doorstop_config.ini','MelonLoader','MgsNative\original.bin','MgsNative\patched.sha256')+$paths){
+    if(Test-Path -LiteralPath "$root\$rel"){throw "Conflict: $rel"}
+}
+Write-Output "RealismMod / Steam 20855306. Back up $dll under MgsNative and install SDK."
+$paths
+if(!$Apply){return}
+$stage=Join-Path $root ('.mgs-'+[guid]::NewGuid().ToString('N'))
+$added=@()
+$dirs=@()
+try {
+    dotnet "$player\Mgs.PlayerBuild.dll" "$root\$managed" $stage play agents world
+    if($LASTEXITCODE){throw 'Player build failed'}
+    [IO.File]::Copy("$player\MTSX.Update.exe","$stage\MTSX.Update.exe")
+    Assert-Closed
+    if((Get-Digest $dll) -ne $original){throw 'Assembly changed'}
+    foreach($rel in 'MgsNative','mods','mods\AutoAddons','mods\Countries'){
+        $path=Join-Path $root $rel
+        if(!(Test-Path -LiteralPath $path)){
+            New-Item -ItemType Directory -Path $path|Out-Null
+            $dirs=@($path)+$dirs
+        }
+    }
+    [IO.File]::Copy($dll,"$state\original.bin")
+    $added+="$state\original.bin"
+    $files=[ordered]@{}
+    $patched=Get-Digest "$stage\Assembly-CSharp.dll"
+    foreach($rel in $paths){
+        $path=Join-Path $root $rel
+        if($rel.EndsWith('.dll') -or $rel.EndsWith('.exe')){[IO.File]::Copy((Join-Path $stage (Split-Path $rel -Leaf)),$path)}
+        else{[IO.File]::Open($path,'CreateNew').Dispose()}
+        $added+=$path
+        $files[$rel]=Get-Digest $path
+    }
+    $patched|Set-Content -LiteralPath "$state\patched.sha256" -Encoding ascii
+    $added+="$state\patched.sha256"
+    @{Original=$original;Patched=$patched;Files=$files}|ConvertTo-Json|Set-Content -LiteralPath $manifest
+    $added+=$manifest
+    Assert-Closed
+    [IO.File]::Replace("$stage\Assembly-CSharp.dll",$dll,"$stage\before.bin")
+    if((Get-Digest $dll) -ne $patched){throw 'Write verification failed'}
+} catch {
+    if(Test-Path -LiteralPath "$stage\before.bin"){
+        [IO.File]::Replace("$stage\before.bin",$dll,"$stage\failed.bin")
+    }
+    foreach($path in $added){Remove-Item -LiteralPath $path}
+    foreach($dir in $dirs){if(!(Get-ChildItem -LiteralPath $dir -Force)){[IO.Directory]::Delete($dir)}}
+    throw
+} finally {
+    if(Test-Path -LiteralPath $stage){
+        $resolved=(Resolve-Path -LiteralPath $stage).Path
+        if((Split-Path $resolved) -eq $root -and (Split-Path $resolved -Leaf) -match '^\.mgs-[0-9a-f]{32}$'){
+            Remove-Item -LiteralPath $resolved -Recurse -Force
+        }
+    }
+}
