@@ -21,8 +21,7 @@ public sealed partial class Plugin
         var state = Path.Combine(Root, "MgsNative");
         if (File.Exists(Path.Combine(state, "offline.flag"))) return;
         var exe = Path.Combine(state, "MTSX.Update.exe");
-        if (!File.Exists(exe) || (File.GetAttributes(exe) & FileAttributes.ReparsePoint) != 0 ||
-            (File.GetAttributes(state) & FileAttributes.ReparsePoint) != 0) return;
+        if (!UpdaterInstall.Prepare(Root, journal.Write)) return;
         using var process = System.Diagnostics.Process.GetCurrentProcess();
         using var child = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
         {

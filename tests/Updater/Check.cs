@@ -7,6 +7,13 @@ internal static class Check
 {
     static void Main(string[] args)
     {
+        if (args.Length == 4 && args[0] == "--stage")
+        {
+            var next = Release.Check(File.ReadAllText(args[1]), "MTSXUpdater", new Version(1,0,0));
+            Program.StageHelper(args[3], next, File.ReadAllBytes(args[2]));
+            Console.WriteLine("PASS staged " + next.Tag);
+            return;
+        }
         if (args.Length == 3 && args[0] == "--market")
         {
             string root = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ".."));
@@ -19,7 +26,7 @@ internal static class Check
         }
         ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
         var catalog = args.Length == 0 ? Release.Catalog() : File.ReadAllText(args[0]);
-        foreach (var id in new[] { "AutoAddons", "Countries", "CountryEras", "MarketEvents", "MTSXLoader" })
+        foreach (var id in new[] { "AutoAddons", "Countries", "CountryEras", "MarketEvents", "MTSXLoader", "MTSXUpdater" })
         {
             var old = new Version(0,0,0);
             var release = Release.Check(catalog, id, old) ?? throw new Exception(id);

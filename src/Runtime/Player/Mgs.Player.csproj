@@ -1,8 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../../tools/Updater/Version.props" />
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
     <LangVersion>latest</LangVersion>
-    <Version>0.24.0</Version>
+    <Version>0.25.0</Version>
     <AssemblyVersion>0.20.0.0</AssemblyVersion>
     <FileVersion>$(Version).0</FileVersion>
     <Managed>$(MgtGame)\Mad Games Tycoon 2_Data\Managed</Managed>
@@ -11,7 +12,19 @@
     <Compile Include="../Host/Selection.cs;../Host/Panel.cs;../Host/Hooks.cs;../Host/Journal.cs;../Host/Company.cs;../Host/Payroll.cs;../Host/Simulation/Departments.cs;../Host/Simulation/Pricing.cs;../Host/Simulation/Platforms.cs;../Host/Simulation/Production.cs;../Host/Simulation/Agents.cs;../Host/Simulation/AgentDetails.cs;../Host/Assets/DeskVisual.cs" />
     <Compile Remove="Addons/**/*.cs;Countries/**/*.cs" />
     <ProjectReference Include="../Api/Mgs.ModApi.csproj" />
+    <ProjectReference Include="../../../tools/Updater/MTSX.Update.csproj"
+                      ReferenceOutputAssembly="false" Private="false" />
+    <Reference Include="$(Managed)\Newtonsoft.Json.dll" Private="false" />
+    <AssemblyMetadata Include="UpdaterVersion" Value="$(UpdaterVersion)" />
+    <Compile Include="../../../tools/Updater/Release.cs" Link="Loader/Release.cs" />
+    <EmbeddedResource Include="../../../tools/Updater/PublicKey.xml" LogicalName="PublicKey" />
+    <EmbeddedResource Include="../../../tools/Updater/bin/$(Configuration)/net472/MTSX.Update.exe"
+                      LogicalName="MTSX.BundledUpdater" />
     <Reference Include="$(Managed)\Assembly-CSharp.dll;$(Managed)\Assembly-CSharp-firstpass.dll;$(Managed)\UnityEngine.dll;$(Managed)\UnityEngine.CoreModule.dll;$(Managed)\UnityEngine.ImageConversionModule.dll;$(Managed)\UnityEngine.UI.dll;$(Managed)\UnityEngine.UIModule.dll;$(Managed)\UnityEngine.IMGUIModule.dll;$(Managed)\UnityEngine.TextRenderingModule.dll" Private="false" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(LegacyDirectory)' != ''">
+    <EmbeddedResource Include="$(LegacyDirectory)/AutoAddons.dll" LogicalName="MTSX.AutoAddons" />
+    <EmbeddedResource Include="$(LegacyDirectory)/Countries.dll" LogicalName="MTSX.Countries" />
   </ItemGroup>
   <Target Name="CheckGame" BeforeTargets="ResolveReferences">
     <Error Condition="!Exists('$(Managed)\Assembly-CSharp.dll')" Text="Set MgtGame to the game directory." />

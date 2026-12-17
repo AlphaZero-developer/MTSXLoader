@@ -48,11 +48,13 @@ internal sealed class MarketChecks : MonoBehaviour
         var menu = Resources.FindObjectsOfTypeAll<Menu_Start>().First();
         var plugin = AppDomain.CurrentDomain.GetAssemblies()
             .Single(a => a.GetName().Name == "Mgs.Player").GetType("Mgs.Host.Plugin");
+        if (Directory.Exists(Path.Combine(dir, "updater-test")))
+            UpdaterProbe.Run(dir, plugin.Assembly, Log);
         var label = (UnityEngine.UI.Text)plugin.GetMethod("AttachVersion",
             BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { menu });
         Log("MENU " + label.text.Replace("\n", " "));
         if (label.text.Contains("MarketEvents 1.1.0") == baseline ||
-            !label.text.Contains("MTSXLoader 0.24.0")) throw new Exception("Menu versions");
+            !label.text.Contains("MTSXLoader 0.25.0")) throw new Exception("Menu versions");
         if (!File.Exists(Path.Combine(dir, "network.txt")))
         {
             var probe = (MonoBehaviour)gameObject.AddComponent(

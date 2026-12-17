@@ -15,6 +15,7 @@ public sealed partial class Plugin
         Directory.CreateDirectory(root);
         if ((File.GetAttributes(root) & FileAttributes.ReparsePoint) != 0)
             throw new IOException("Unexpected link for mods");
+        if (Native && !SafeMode) LegacyModules.Migrate(Root, journal.Write);
         Addons = LoadModule<IAddonModule>("AutoAddons", journal);
         Countries = LoadModule<ICountryModule>("Countries", journal);
         if (Native)

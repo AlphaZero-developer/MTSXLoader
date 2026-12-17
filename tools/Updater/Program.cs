@@ -1,3 +1,4 @@
+global using Mtsx.Updates;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -6,7 +7,7 @@ using System.Threading;
 using System.Net;
 using System.Web.Script.Serialization;
 
-internal static class Program
+internal static partial class Program
 {
     const string Managed = @"Mad Games Tycoon 2_Data\Managed";
     const string Player = Managed + @"\Mgs.Player.dll";
@@ -62,6 +63,7 @@ internal static class Program
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
             File.WriteAllText(Local("update.log"), "");
             var catalog = Release.Catalog();
+            CheckHelper(catalog);
             var updates = new List<Action>();
             foreach (var id in new[] { "MTSXLoader", "AutoAddons", "Countries", "CountryEras", "MarketEvents" })
             {

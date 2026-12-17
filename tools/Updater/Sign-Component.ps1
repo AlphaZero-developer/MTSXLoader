@@ -1,11 +1,16 @@
 param(
-    [Parameter(Mandatory)][ValidateSet('MTSXLoader','AutoAddons','Countries','CountryEras','MarketEvents')][string]$Id,
+    [Parameter(Mandatory)][ValidateSet('MTSXLoader','AutoAddons','Countries','CountryEras','MarketEvents','MTSXUpdater')][string]$Id,
     [Parameter(Mandatory)][string]$Player,
     [Parameter(Mandatory)][string]$Catalog,
     [Parameter(Mandatory)][string]$KeyName
 )
 $ErrorActionPreference='Stop'
-$file=if($Id -eq 'MTSXLoader'){'Mgs.Player.dll'}elseif($Id -in "CountryEras","MarketEvents"){"$Id.mgs.dll"}else{"$Id.dll"}
+$file = switch ($Id) {
+    'MTSXLoader' { 'Mgs.Player.dll' }
+    'MTSXUpdater' { 'MTSX.Update.exe' }
+    { $_ -in 'CountryEras','MarketEvents' } { "$Id.mgs.dll" }
+    default { "$Id.dll" }
+}
 $path=(Resolve-Path -LiteralPath (Join-Path $Player $file)).Path
 $version=[version][Diagnostics.FileVersionInfo]::GetVersionInfo($path).FileVersion
 $hash=(Get-FileHash -LiteralPath $path).Hash
@@ -17,6 +22,12 @@ try {
     }
     $signature=$rsa.SignData([Text.Encoding]::ASCII.GetBytes($message),'SHA256',
         [Security.Cryptography.RSASignaturePadding]::Pkcs1)
+    if ($Id -eq 'MTSXLoader') {
+        $legacy = "MTSX1 $($version.ToString(3)) $hash"
+        $proof = $rsa.SignData([Text.Encoding]::ASCII.GetBytes($legacy),'SHA256',
+            [Security.Cryptography.RSASignaturePadding]::Pkcs1)
+        Write-Output "$legacy $([Convert]::ToBase64String($proof))"
+    }
 } finally { $rsa.Dispose() }
 $lines=@()
 if(Test-Path -LiteralPath $Catalog){

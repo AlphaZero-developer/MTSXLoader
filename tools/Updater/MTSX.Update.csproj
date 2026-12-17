@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="Version.props" />
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
+    <Version>$(UpdaterVersion)</Version>
     <OutputType>WinExe</OutputType>
     <LangVersion>latest</LangVersion>
   </PropertyGroup>

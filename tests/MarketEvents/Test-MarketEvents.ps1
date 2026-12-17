@@ -1,6 +1,7 @@
 param([Parameter(Mandatory)][string]$Game, [switch]$Installed,
     [switch]$WithoutEras,[switch]$Baseline,
-    [ValidateSet('host','client')][string]$Peer,[int]$Port,[switch]$Built)
+    [ValidateSet('host','client')][string]$Peer,[int]$Port,[switch]$Built,
+    [string]$OldHelper,[string]$Catalog,[string]$LegacyPlayer)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot)
 $name = 'Mad Games Tycoon 2'
@@ -92,6 +93,27 @@ try {
     if (!$WithoutEras) { Copy-Item -LiteralPath $eras -Destination "$run/mods/CountryEras" }
     Copy-Item "$checks/bin/Release/net472/$probe.mgs.dll" "$run/mods"
     if ($Peer) { @($Peer, $Port) | Set-Content "$run/network.txt" -Encoding ascii }
+    if ($LegacyPlayer) {
+        Copy-Item $LegacyPlayer "$run/MgsNative/previous.dll"
+        $files = @{ 'Mad Games Tycoon 2_Data\Managed\Mgs.Player.dll' =
+            (Get-FileHash "$data/Managed/Mgs.Player.dll").Hash }
+        foreach ($id in 'AutoAddons','Countries') {
+            $marker = "mods\$id\enabled.flag"
+            $files[$marker] = (Get-FileHash "$run/$marker").Hash
+            Remove-Item -LiteralPath "$run/mods/$id/$id.dll"
+        }
+        @{ Files=$files } | ConvertTo-Json | Set-Content "$run/MgsNative/installed.json"
+    }
+    if ($OldHelper) {
+        $test = New-Item -ItemType Directory "$run/updater-test"
+        $updater = "$root/tests/Updater"
+        dotnet build $updater -c Release -v:q
+        if ($LASTEXITCODE) { throw 'Updater checks build failed' }
+        Copy-Item $OldHelper "$test/old.exe"
+        Copy-Item "$player/MTSX.Update.exe" "$test/new.exe"
+        & "$updater/bin/Release/net472/Check.exe" --stage $Catalog "$test/new.exe" $test
+        if ($LASTEXITCODE) { throw 'Staging failed' }
+    }
     $arguments = '-batchmode -logFile probe.log'
     $process = Start-Process -FilePath $exe -WorkingDirectory $run -WindowStyle Hidden `
         -PassThru -ArgumentList $arguments
@@ -100,6 +122,9 @@ try {
         throw 'Market probe timed out'
     }
     $log = Get-Content -LiteralPath "$run/MgsDiagnostics/session.log"
+    if ($LegacyPlayer -and !($log -match 'MENU .*AutoAddons .*Countries ')) {
+        throw 'Missing 0.21 modules'
+    }
     $log
     if ($process.ExitCode -or !($log -match 'market-probe: COMPLETE') -or
         ($log -match 'FAIL|Disabled|REJECT|FAULT') -or

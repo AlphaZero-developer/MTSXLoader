@@ -3,16 +3,18 @@ using System.IO;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
-using System.Web.Script.Serialization;
+
+namespace Mtsx.Updates;
 
 internal sealed class Release
 {
     const string Repo = "AlphaZero-developer/MTSXLoader";
-    internal string Id, Digest;
+    internal string Id, Digest, SignedLine;
     internal Version Version;
     internal static string Asset(string id) => id switch
     {
         "MTSXLoader" => "Mgs.Player.dll",
+        "MTSXUpdater" => "MTSX.Update.exe",
         "CountryEras" or "MarketEvents" => id + ".mgs.dll",
         "AutoAddons" or "Countries" => id + ".dll",
         _ => throw new InvalidDataException("Unknown component")
@@ -38,7 +40,7 @@ internal sealed class Release
         using var sha = SHA256.Create();
         if (!key.VerifyData(bytes, sha, Convert.FromBase64String(fields[4])))
             throw new CryptographicException();
-        return new Release { Id = id, Digest = fields[3], Version = next };
+        return new Release { Id = id, Digest = fields[3], Version = next, SignedLine = line.Trim() };
     }
 
     internal static string Catalog() => Encoding.UTF8.GetString(Get(

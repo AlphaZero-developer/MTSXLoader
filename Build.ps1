@@ -19,6 +19,7 @@ try {
     Copy-Item examples/CountryEras/bin/Release/net472/CountryEras.mgs.dll player -Force
     Copy-Item src/Runtime/Player/Addons/bin/Release/net472/AutoAddons.dll player -Force
     Copy-Item src/Runtime/Player/Countries/bin/Release/net472/Countries.dll player -Force
+    Invoke-Build build src/Runtime/Player -c Release "-p:LegacyDirectory=$PSScriptRoot/player"
     Copy-Item src/Runtime/Player/bin/Release/net472/Mgs.*.dll player -Force
     Copy-Item tools/Updater/bin/Release/net472/MTSX.Update.exe player -Force
 } finally { Pop-Location }
