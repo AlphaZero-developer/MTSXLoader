@@ -65,7 +65,7 @@ internal static partial class Program
             var catalog = Release.Catalog();
             CheckHelper(catalog);
             var updates = new List<Action>();
-            foreach (var id in new[] { "MTSXLoader", "AutoAddons", "Countries", "CountryEras", "MarketEvents", "BetterSpeed" })
+            foreach (var id in new[] { "MTSXLoader", "AutoAddons", "Countries", "CountryEras", "MarketEvents", "BetterSpeed", "Currencies" })
             {
                 try
                 {
@@ -136,7 +136,7 @@ internal static partial class Program
             // 1.0.0 tracked its original DLL only in the rollback record.
             if (!files.ContainsKey(path)) files[path] = (string)backup["Mod"];
         }
-        if (id == "BetterSpeed" && !files.ContainsKey(path)) AdoptSpeed(files, path);
+        if (!files.ContainsKey(path)) AdoptStandalone(id, files, path);
         if (!files.ContainsKey(path) || (string)files[path] != Hash(Game(path)))
             throw new InvalidDataException(id + " was modified or unmanaged");
         return info;

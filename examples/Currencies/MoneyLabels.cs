@@ -50,6 +50,13 @@ internal sealed class MoneyLabels : IDisposable
             if (label.text.IndexOf('$') >= 0) label.SetVerticesDirty();
     }
 
+    static bool IsChat(Text label)
+    {
+        for (var node = label.transform; node; node = node.parent)
+            if (node.name == "PanelMultiplayerChat") return true;
+        return false;
+    }
+
     void BeforeRender()
     {
         Restore();
@@ -59,7 +66,8 @@ internal sealed class MoneyLabels : IDisposable
             if (!(dirty[i] is Text label) || !label || !label.isActiveAndEnabled) continue;
             var raw = label.text;
             bool hud = label == balance;
-            if (!hud && (raw.IndexOf('$') < 0 || label.GetComponentInParent<InputField>()))
+            if (!hud && (raw.IndexOf('$') < 0 || label.GetComponentInParent<InputField>() ||
+                IsChat(label)))
                 continue;
             var visible = exchange.Format(raw, hud);
             if (visible == raw) continue;

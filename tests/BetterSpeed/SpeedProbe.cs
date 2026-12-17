@@ -49,7 +49,7 @@ internal sealed class SpeedChecks : MonoBehaviour
         var label = (Text)plugin.GetMethod("AttachVersion",
             BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { menu });
         Log("MENU " + label.text.Replace("\n", " "));
-        if (!label.text.Contains("BetterSpeed 1.1.0") || !label.text.Contains("MTSXLoader 0.26.0")
+        if (!label.text.Contains("BetterSpeed 1.1.0") || !label.text.Contains("MTSXLoader 0.27.0")
             || label.preferredHeight > label.rectTransform.rect.height) throw new Exception("Menu");
         SpeedPreview.Render(menu.transform, true);
         var gui = FindObjectOfType<GUI_Main>(true);

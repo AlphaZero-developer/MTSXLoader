@@ -1,4 +1,5 @@
-param([Parameter(Mandatory)][string]$Game, [switch]$Installed)
+param([Parameter(Mandatory)][string]$Game, [switch]$Installed,
+    [ValidateSet("host","client")][string]$Peer,[int]$Port,[switch]$Built)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot)
 $name = 'Mad Games Tycoon 2'
@@ -10,6 +11,7 @@ $mod = Join-Path $root 'examples/Currencies'
 $checks = $PSScriptRoot
 $probe = "CurrencyProbe"
 foreach ($dir in $mod, $checks) {
+    if ($Built) { break }
     dotnet build $dir -c Release "-p:MgtGame=$Game" --nologo
     if ($LASTEXITCODE) { throw "Build failed in $dir" }
 }
@@ -23,6 +25,8 @@ Write-Output $run
 try {
     $assembly = "$data/Managed/Assembly-CSharp.dll"
     Copy-Item -LiteralPath "$source/Managed" -Destination "$data/Managed" -Recurse
+    if (!$Installed) { Copy-Item "$player/Mgs.Player.dll" "$data/Managed" -Force }
+    if ($Peer) { @($Peer,$Port) | Set-Content "$run/network.txt" -Encoding ascii }
     Add-Type -Path "$player/Mono.Cecil.dll"
     $module = [Mono.Cecil.ModuleDefinition]::ReadModule([IO.MemoryStream]::new(
         [IO.File]::ReadAllBytes($assembly)))

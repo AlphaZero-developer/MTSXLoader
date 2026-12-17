@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.IO;
+using System.Reflection;
 using UnityEngine.EventSystems;
 using System.Collections.Generic;
 using UnityEngine.UI;
@@ -45,6 +46,15 @@ internal sealed class CurrencyChecks : MonoBehaviour
 
     IEnumerator Run()
     {
+        var startMenu = Resources.FindObjectsOfTypeAll<Menu_Start>().First();
+        var plugin = AppDomain.CurrentDomain.GetAssemblies()
+            .Single(a => a.GetName().Name == "Mgs.Player").GetType("Mgs.Host.Plugin");
+        var label = (Text)plugin.GetMethod("AttachVersion",
+            BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { startMenu });
+        Log("MENU " + label.text.Replace("\n", " "));
+        if (!label.text.Contains("Currencies 1.1.1") || !label.text.Contains("MTSXLoader 0.27.0")
+            || label.preferredHeight > label.rectTransform.rect.height) throw new Exception("Menu");
+        SpeedPreview.Render(startMenu.transform, true);
         var main = FindObjectOfType<mainScript>();
         main.year = 2025;
         main.month = 12;
@@ -95,6 +105,13 @@ internal sealed class CurrencyChecks : MonoBehaviour
         if (expected == "RUB") CurrencyPreview.Render(panel, "picker");
         menu.GetComponent<Button>().onClick.Invoke();
         if (menu.gameObject.activeSelf) throw new Exception("Dismiss");
+        var path = Path.Combine(Path.GetDirectoryName(Application.dataPath), "network.txt");
+        if (File.Exists(path))
+        {
+            var test = CurrencyNetwork.Run(main, trigger, grid, amount, File.ReadAllLines(path), Log);
+            while (test.MoveNext()) yield return test.Current;
+            yield break;
+        }
         var price = Instantiate(amount, panel);
         price.name = "PriceCheck";
         string rawPrice = main.GetMoney(-100, true);

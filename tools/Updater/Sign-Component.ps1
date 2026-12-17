@@ -1,5 +1,5 @@
 param(
-    [Parameter(Mandatory)][ValidateSet('MTSXLoader','AutoAddons','Countries','CountryEras','MarketEvents','BetterSpeed','MTSXUpdater')][string]$Id,
+    [Parameter(Mandatory)][ValidateSet('MTSXLoader','AutoAddons','Countries','CountryEras','MarketEvents','BetterSpeed','Currencies','MTSXUpdater')][string]$Id,
     [Parameter(Mandatory)][string]$Player,
     [Parameter(Mandatory)][string]$Catalog,
     [Parameter(Mandatory)][string]$KeyName
@@ -8,7 +8,7 @@ $ErrorActionPreference='Stop'
 $file = switch ($Id) {
     'MTSXLoader' { 'Mgs.Player.dll' }
     'MTSXUpdater' { 'MTSX.Update.exe' }
-    { $_ -in 'CountryEras','MarketEvents','BetterSpeed' } { "$Id.mgs.dll" }
+    { $_ -in 'CountryEras','MarketEvents','BetterSpeed','Currencies' } { "$Id.mgs.dll" }
     default { "$Id.dll" }
 }
 $path=(Resolve-Path -LiteralPath (Join-Path $Player $file)).Path

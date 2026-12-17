@@ -1,6 +1,6 @@
 # MTSXLoader
 
-[Currencies 1.1.0](docs/Currencies.md) пересчитывает баланс и цены по игровой дате.
+[Currencies 1.1.1](docs/Currencies.md) пересчитывает баланс и цены по игровой дате.
 
 [BetterSpeed 1.1.0](docs/BetterSpeed.md) добавляет ×5, ×10 и ×25 в одиночной и сетевой игре.
 
@@ -22,7 +22,7 @@
 
 ## Установка
 
-Скачай [MTSXLoader-0.26.0.zip](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/v0.26.0).
+Скачай [MTSXLoader-0.27.0.zip](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/v0.27.0).
 Требуются PowerShell 7 и .NET 11, для фоновой проверки нужен .NET Framework 4.7.2 или новее.
 Закрой игру. Распакуй архив вне игры, открой PowerShell в папке с Install-Native.ps1.
 Укажи свою папку игры. Первая команда установщика показывает план.
@@ -61,11 +61,12 @@ DLL получают права текущего пользователя. Ус�
 
 | Компонент | Путь относительно игры | Тег первого выпуска |
 | --- | --- | --- |
-| MTSXLoader | Mad Games Tycoon 2_Data/Managed/Mgs.Player.dll | v0.26.0 |
-| MTSXUpdater | MgsNative/MTSX.Update.exe | MTSXUpdater-v1.2.0 |
+| MTSXLoader | Mad Games Tycoon 2_Data/Managed/Mgs.Player.dll | v0.27.0 |
+| MTSXUpdater | MgsNative/MTSX.Update.exe | MTSXUpdater-v1.3.0 |
 | AutoAddons | mods/AutoAddons/AutoAddons.dll | AutoAddons-v1.0.0 |
 | Countries | mods/Countries/Countries.dll | Countries-v1.0.0 |
 | CountryEras | mods/CountryEras/CountryEras.mgs.dll | CountryEras-v1.1.1 |
+| Currencies | mods/Currencies/Currencies.mgs.dll | Currencies-v1.1.1 |
 | BetterSpeed | mods/BetterSpeed/BetterSpeed.mgs.dll | BetterSpeed-v1.1.0 |
 | MarketEvents | mods/MarketEvents/MarketEvents.mgs.dll | MarketEvents-v1.1.0 |
 

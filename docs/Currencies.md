@@ -1,4 +1,4 @@
-# Currencies 1.1.0
+# Currencies 1.1.1
 
 Нажми на знак валюты слева от баланса и выбери валюту. Нажатие на сумму открывает
 обычное меню финансов. Нажатие за пределами списка закрывает его без выбора.
@@ -37,14 +37,23 @@ CHF, CAD, AUD и SEK. По умолчанию выбран RUB. После вы�
 
 Закрой игру с MTSXLoader и распакуй папку Currencies из архива в mods.
 Итоговый путь `mods/Currencies/Currencies.mgs.dll`. Для отключения закрой игру
-и перенеси папку Currencies за пределы mods. Отдельных обновлений через GitHub нет.
+и перенеси папку Currencies за пределы mods.
+Скачай [архив Currencies](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/Currencies-v1.1.1)
+для первой установки. MTSXLoader 0.27.0 показывает версию активного мода в главном меню.
+MTSXUpdater 1.3.0 проверяет подписанный каталог при запуске и обновляет DLL после выхода.
+Подключение официальных сборок 1.0.0, 1.1.0 и 1.1.1 проверяется по хешам.
+Выбор валюты сохраняется. Пустой файл mods/Currencies/offline.flag отключает проверку мода.
 
-Проверено на Steam 20855306 с RealismMod и MTSXLoader 0.26.0. Для сборки нужны
+В сетевой игре каждый участник выбирает валюту независимо. Игра передаёт исходные суммы.
+Мод пропускает поля ввода и текст внутри PanelMultiplayerChat.
+
+Проверено на Steam 20855306 с RealismMod и MTSXLoader 0.27.0. Для сборки нужны
 .NET 11, PowerShell 7 и переменная MgtGame с путём к корню установленной игры.
 
 ```powershell
 dotnet build examples/Currencies -c Release
 ./tests/Currencies/Test-Currencies.ps1 -Game $env:MgtGame -Installed
+./tests/Currencies/Test-Multiplayer.ps1 -Game $env:MgtGame -Installed
 ```
 
 Без -Installed проверяется DLL из examples/Currencies/bin/Release/net472.

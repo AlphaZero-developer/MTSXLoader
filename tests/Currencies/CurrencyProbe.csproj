@@ -6,6 +6,8 @@
     <Managed>$(MgtGame)\Mad Games Tycoon 2_Data\Managed</Managed>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../BetterSpeed/SpeedPreview.cs" Link="SpeedPreview.cs" />
+    <Reference Include="$(Managed)\Mirror.dll;$(Managed)\Mirror.Transports.dll" Private="false" />
     <ProjectReference Include="../../src/Runtime/Api/Mgs.ModApi.csproj" Private="false" />
     <Reference Include="$(Managed)\Assembly-CSharp.dll" Private="false" />
     <Reference Include="$(Managed)\Assembly-CSharp-firstpass.dll" Private="false" />

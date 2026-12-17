@@ -71,7 +71,7 @@ public sealed partial class Plugin
         r.SetParent(menu.transform, false);
         r.anchorMin = r.anchorMax = r.pivot = Vector2.up;
         r.anchoredPosition = new Vector2(12, -10);
-        r.sizeDelta = new Vector2(310, 160);
+        r.sizeDelta = new Vector2(310, 180);
         text.font = native.font;
         text.fontStyle = native.fontStyle;
         text.fontSize = native.fontSize;
@@ -88,7 +88,7 @@ public sealed partial class Plugin
         var versions = new System.Collections.Generic.List<string>();
         if (Addons != null) versions.Add("AutoAddons " + VersionOf(Addons));
         if (Countries != null) versions.Add("Countries " + VersionOf(Countries));
-        foreach (var name in new[] { "CountryEras", "MarketEvents", "BetterSpeed" })
+        foreach (var name in new[] { "CountryEras", "MarketEvents", "BetterSpeed", "Currencies" })
         {
             var version = ModVersion(name);
             if (version != null) versions.Add(name + " " + version);
