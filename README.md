@@ -1,6 +1,6 @@
 # MTSXLoader
 
-[MarketEvents 1.0.0](docs/MarketEvents.md) добавляет кризис 1991 года для российских студий.
+[MarketEvents 1.1.0](docs/MarketEvents.md) добавляет кризис 1991 года для российских студий.
 Установка, проверка и откат описаны в руководстве мода.
 
 Загрузчик для Mad Games Tycoon 2 на Windows. Проверенная конфигурация включает Steam
@@ -18,7 +18,7 @@
 
 ## Установка
 
-Скачай [MTSXLoader-0.23.0.zip](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/v0.23.0).
+Скачай [MTSXLoader-0.24.0.zip](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/v0.24.0).
 Требуются PowerShell 7 и .NET 11, для фоновой проверки нужен .NET Framework 4.7.2 или новее.
 Закрой игру. Распакуй архив вне игры, открой PowerShell в папке с Install-Native.ps1.
 Укажи свою папку игры. Первая команда установщика показывает план.
@@ -29,11 +29,16 @@ $game = 'D:\SteamLibrary\steamapps\common\Mad Games Tycoon 2'
 ./Install-Native.ps1 -Game $game -Apply
 ```
 
-Если уже установлена версия 0.21.0 или 0.22.x, вместо обычной установки выполни
+Если уже установлена версия 0.21.0, 0.22.x или 0.23.0, вместо обычной установки выполни
 `./Install-Native.ps1 -Game $game -Upgrade -Apply` из нового архива.
 Переход выполняется один раз и сохраняет сторонние моды и настройки.
-Команда обновляет помощник и подключает CountryEras. Для проверки всех трёх модов
-нужен новый MTSX.Update.exe из архива, одной замены Mgs.Player.dll недостаточно.
+Команда обновляет помощник MTSX.Update.exe. Она нужна и в том случае, если
+Mgs.Player.dll уже обновился автоматически, а помощник остался от старой версии.
+
+Чтобы добавить кризис 1991 года, после установки загрузчика выполни
+`./Install-MarketEvents.ps1 -Game $game -Apply`. Уже установленный MarketEvents 1.0.0
+получит обновление при следующем запуске с новым помощником. Перед удалением
+загрузчика удали мод командой `./Install-MarketEvents.ps1 -Game $game -Uninstall -Apply` из нового архива.
 
 Запускай через Steam. Для отключения отдельного мода создай disabled.flag в
 mods/AutoAddons, mods/Countries или mods/CountryEras. Для безопасного режима создай mods/safe-mode.flag.
@@ -55,6 +60,7 @@ DLL получают права текущего пользователя. Ус�
 | AutoAddons | mods/AutoAddons/AutoAddons.dll | AutoAddons-v1.0.0 |
 | Countries | mods/Countries/Countries.dll | Countries-v1.0.0 |
 | CountryEras | mods/CountryEras/CountryEras.mgs.dll | CountryEras-v1.1.1 |
+| MarketEvents | mods/MarketEvents/MarketEvents.mgs.dll | MarketEvents-v1.1.0 |
 
 При запуске выполняется один запрос к [каталогу версий](updates.txt).
 Загрузчик сравнивает версии DLL, скачивает только обновлённые компоненты и

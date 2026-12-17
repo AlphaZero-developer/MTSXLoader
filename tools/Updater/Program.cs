@@ -18,7 +18,6 @@ internal static class Program
     static string Hash(string path) => Release.Hash(File.ReadAllBytes(path));
     static void Log(string text) => File.AppendAllText(Local("update.log"),
         DateTime.UtcNow.ToString("O") + " " + text + Environment.NewLine);
-
     static bool Disabled() => File.Exists(Local("offline.flag")) ||
         File.Exists(Game(@"mods\safe-mode.flag"));
 
@@ -31,7 +30,6 @@ internal static class Program
                 (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
                 throw new IOException("Unexpected link");
     }
-
     static Dictionary<string,object> Verify()
     {
         ValidatePaths();
@@ -65,7 +63,7 @@ internal static class Program
             File.WriteAllText(Local("update.log"), "");
             var catalog = Release.Catalog();
             var updates = new List<Action>();
-            foreach (var id in new[] { "MTSXLoader", "AutoAddons", "Countries", "CountryEras" })
+            foreach (var id in new[] { "MTSXLoader", "AutoAddons", "Countries", "CountryEras", "MarketEvents" })
             {
                 try
                 {
@@ -102,7 +100,6 @@ internal static class Program
 
     static string Target(string id) => id == "MTSXLoader" ? Player :
         Path.Combine("mods", id, Release.Asset(id));
-
     static bool Enabled(string id)
     {
         var target = Game(Target(id));
@@ -114,7 +111,6 @@ internal static class Program
             !File.Exists(Path.Combine(dir, "disabled.flag")) &&
             !File.Exists(Path.Combine(dir, "offline.flag"));
     }
-
     static Dictionary<string,object> VerifyTarget(string id)
     {
         var info = Verify();
@@ -125,11 +121,23 @@ internal static class Program
                 (File.GetAttributes(file) & FileAttributes.ReparsePoint) != 0)
                 throw new IOException("Unexpected link");
         var files = (Dictionary<string,object>)info["Files"];
+        if (id == "MarketEvents")
+        {
+            var dir = Local("MarketEvents");
+            var record = Path.Combine(dir, "record.json");
+            foreach (var file in new[] { dir, record })
+                if ((File.GetAttributes(file) & FileAttributes.ReparsePoint) != 0)
+                    throw new IOException("Unexpected MarketEvents link");
+            var backup = Json.Deserialize<Dictionary<string,object>>(File.ReadAllText(record));
+            if ((string)backup["Patched"] != (string)info["Patched"])
+                throw new InvalidDataException("MarketEvents hook mismatch");
+            // 1.0.0 tracked its original DLL only in the rollback record.
+            if (!files.ContainsKey(path)) files[path] = (string)backup["Mod"];
+        }
         if (!files.ContainsKey(path) || (string)files[path] != Hash(Game(path)))
             throw new InvalidDataException(id + " was modified or unmanaged");
         return info;
     }
-
     static bool Running()
     {
         foreach (var candidate in Process.GetProcessesByName("Mad Games Tycoon 2"))

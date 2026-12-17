@@ -1,5 +1,6 @@
 param([Parameter(Mandatory)][string]$Game, [switch]$Installed,
-    [switch]$WithoutEras,[switch]$Baseline)
+    [switch]$WithoutEras,[switch]$Baseline,
+    [ValidateSet('host','client')][string]$Peer,[int]$Port,[switch]$Built)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot)
 $name = 'Mad Games Tycoon 2'
@@ -11,6 +12,7 @@ $mod = Join-Path $root 'examples/MarketEvents'
 $checks = $PSScriptRoot
 $probe = "MarketProbe"
 foreach ($dir in $mod, $checks) {
+    if ($Built) { break }
     dotnet build $dir -c Release "-p:MgtGame=$Game" --nologo
     if ($LASTEXITCODE) { throw "Build failed in $dir" }
 }
@@ -84,12 +86,16 @@ try {
     if ($Baseline) { New-Item -ItemType File "$run/baseline.flag" | Out-Null }
     else { Copy-Item $events "$run/mods/MarketEvents" }
     $eras = "$Game/mods/CountryEras/CountryEras.mgs.dll"
+    if (!$Installed -and (Test-Path "$player/CountryEras.mgs.dll")) {
+        $eras = "$player/CountryEras.mgs.dll"
+    }
     if (!$WithoutEras) { Copy-Item -LiteralPath $eras -Destination "$run/mods/CountryEras" }
     Copy-Item "$checks/bin/Release/net472/$probe.mgs.dll" "$run/mods"
+    if ($Peer) { @($Peer, $Port) | Set-Content "$run/network.txt" -Encoding ascii }
     $arguments = '-batchmode -logFile probe.log'
     $process = Start-Process -FilePath $exe -WorkingDirectory $run -WindowStyle Hidden `
         -PassThru -ArgumentList $arguments
-    if (!$process.WaitForExit(45000)) {
+    if (!$process.WaitForExit(90000)) {
         if ($process.Path -eq $exe) { $process.Kill(); $process.WaitForExit() }
         throw 'Market probe timed out'
     }

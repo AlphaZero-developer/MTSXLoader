@@ -13,7 +13,7 @@ internal sealed class Release
     internal static string Asset(string id) => id switch
     {
         "MTSXLoader" => "Mgs.Player.dll",
-        "CountryEras" => "CountryEras.mgs.dll",
+        "CountryEras" or "MarketEvents" => id + ".mgs.dll",
         "AutoAddons" or "Countries" => id + ".dll",
         _ => throw new InvalidDataException("Unknown component")
     };

@@ -7,9 +7,19 @@ internal static class Check
 {
     static void Main(string[] args)
     {
+        if (args.Length == 3 && args[0] == "--market")
+        {
+            string root = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ".."));
+            if (!File.Exists(Path.Combine(root, "market-upgrade-test.flag")))
+                throw new InvalidOperationException("Requires an isolated test installation");
+            var next = Release.Check(File.ReadAllText(args[1]), "MarketEvents", new Version(1,0,0));
+            Program.Apply(next, File.ReadAllBytes(args[2]));
+            Console.WriteLine("PASS applied " + next.Tag);
+            return;
+        }
         ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
         var catalog = args.Length == 0 ? Release.Catalog() : File.ReadAllText(args[0]);
-        foreach (var id in new[] { "AutoAddons", "Countries", "CountryEras", "MTSXLoader" })
+        foreach (var id in new[] { "AutoAddons", "Countries", "CountryEras", "MarketEvents", "MTSXLoader" })
         {
             var old = new Version(0,0,0);
             var release = Release.Check(catalog, id, old) ?? throw new Exception(id);

@@ -9,6 +9,9 @@ Push-Location $PSScriptRoot
 try {
     Invoke-Build publish tools/Player -c Release -o player
     Invoke-Build build tools/Updater -c Release
+    Invoke-Build publish tools/MarketEvents -c Release -o player
+    Invoke-Build build examples/MarketEvents -c Release
+    Copy-Item examples/MarketEvents/bin/Release/net472/MarketEvents.mgs.dll player -Force
     Invoke-Build build src/Runtime/Player -c Release
     Invoke-Build build src/Runtime/Player/Addons -c Release
     Invoke-Build build src/Runtime/Player/Countries -c Release

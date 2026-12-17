@@ -27,10 +27,13 @@ function Confirm-MarketState {
 Confirm-MarketState
 $before = @($files | ForEach-Object { Get-MarketHash $_ })
 $info = Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json
+$key = 'mods\MarketEvents\MarketEvents.mgs.dll'
 $src = "$PSScriptRoot/examples/MarketEvents/bin/Release/net472/MarketEvents.mgs.dll"
+if (!(Test-Path -LiteralPath $src)) { $src = "$PSScriptRoot/player/MarketEvents.mgs.dll" }
 if (Test-Path -LiteralPath $backup) {
     $record = Get-Content -LiteralPath "$backup/record.json" -Raw | ConvertFrom-Json
-    if ($record.Patched -ne $before[0] -or $record.Mod -ne (Get-MarketHash $mod)) {
+    $expected = $info.Files.$key ?? $record.Mod
+    if ($record.Patched -ne $before[0] -or $expected -ne (Get-MarketHash $mod)) {
         throw 'MarketEvents installation has changed'
     }
     foreach ($i in 0..2) {
@@ -55,10 +58,16 @@ try {
     if ($Uninstall) {
         Copy-Item "$backup/old0" "$stage/new0"
         Copy-Item "$backup/old1" "$stage/new1"
+        $info.Files.PSObject.Properties.Remove($key)
         $info.Patched = $record.Original[0]
         if ($before[2] -eq $record.Manifest) { Copy-Item "$backup/old2" "$stage/new2" }
     } else {
-        dotnet run --project "$PSScriptRoot/tools/MarketEvents" -c Release -- $assembly "$stage/new0"
+        if (Test-Path "$PSScriptRoot/player/MarketBridge.dll") {
+            dotnet "$PSScriptRoot/player/MarketBridge.dll" $assembly "$stage/new0"
+        } else {
+            dotnet run --project "$PSScriptRoot/tools/MarketEvents" -c Release -- $assembly "$stage/new0"
+        }
+        $info.Files | Add-Member -NotePropertyName $key -NotePropertyValue $digest
         if ($LASTEXITCODE) { throw 'Unsupported gameScript.SellGame' }
         $info.Patched = Get-MarketHash "$stage/new0"
         $info.Patched | Set-Content "$stage/new1" -Encoding ascii
@@ -74,7 +83,7 @@ try {
     }
     Confirm-MarketState
     if ($Uninstall) {
-        if ((Get-MarketHash $mod) -ne $record.Mod) { throw 'Mod changed' }
+        if ((Get-MarketHash $mod) -ne $expected) { throw 'Mod changed' }
         [IO.File]::Move($mod, "$stage/mod")
         $moved = $true
     } else {

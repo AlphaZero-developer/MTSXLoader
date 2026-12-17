@@ -15,6 +15,7 @@ if (Test-Path "$Game/MgsNative/MarketEvents/record.json") {
     Copy-Item "$backup/old0" "$dir/$($paths[0])" -Force
     Copy-Item "$backup/old1" "$dir/MgsNative/patched.sha256" -Force
     $info = Get-Content "$dir/MgsNative/installed.json" -Raw | ConvertFrom-Json
+    $info.Files.PSObject.Properties.Remove('mods\MarketEvents\MarketEvents.mgs.dll')
     $info.Patched = (Get-FileHash "$backup/old0").Hash
     $info | ConvertTo-Json -Depth 10 | Set-Content "$dir/MgsNative/installed.json"
 }

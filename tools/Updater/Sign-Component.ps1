@@ -1,11 +1,11 @@
 param(
-    [Parameter(Mandatory)][ValidateSet('MTSXLoader','AutoAddons','Countries','CountryEras')][string]$Id,
+    [Parameter(Mandatory)][ValidateSet('MTSXLoader','AutoAddons','Countries','CountryEras','MarketEvents')][string]$Id,
     [Parameter(Mandatory)][string]$Player,
     [Parameter(Mandatory)][string]$Catalog,
     [Parameter(Mandatory)][string]$KeyName
 )
 $ErrorActionPreference='Stop'
-$file=if($Id -eq 'MTSXLoader'){'Mgs.Player.dll'}elseif($Id -eq "CountryEras"){"CountryEras.mgs.dll"}else{"$Id.dll"}
+$file=if($Id -eq 'MTSXLoader'){'Mgs.Player.dll'}elseif($Id -in "CountryEras","MarketEvents"){"$Id.mgs.dll"}else{"$Id.dll"}
 $path=(Resolve-Path -LiteralPath (Join-Path $Player $file)).Path
 $version=[version][Diagnostics.FileVersionInfo]::GetVersionInfo($path).FileVersion
 $hash=(Get-FileHash -LiteralPath $path).Hash
