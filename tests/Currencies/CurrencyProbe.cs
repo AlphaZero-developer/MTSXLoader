@@ -52,10 +52,11 @@ internal sealed class CurrencyChecks : MonoBehaviour
         var label = (Text)plugin.GetMethod("AttachVersion",
             BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { startMenu });
         Log("MENU " + label.text.Replace("\n", " "));
-        if (!label.text.Contains("Currencies 1.1.1") || !label.text.Contains("MTSXLoader 0.27.0")
+        if (!label.text.Contains("Currencies 1.2.0") || !label.text.Contains("MTSXLoader 0.27.0")
             || label.preferredHeight > label.rectTransform.rect.height) throw new Exception("Menu");
         SpeedPreview.Render(startMenu.transform, true);
         var main = FindObjectOfType<mainScript>();
+        AutoChecks.Studio(main);
         main.year = 2025;
         main.month = 12;
         var gui = FindObjectOfType<GUI_Main>(true);
@@ -102,6 +103,7 @@ internal sealed class CurrencyChecks : MonoBehaviour
         yield return null;
         Canvas.ForceUpdateCanvases();
         Hit(grid.Find("RUB"), "RUB");
+        Hit(menu.Find("Auto"), "Auto");
         if (expected == "RUB") CurrencyPreview.Render(panel, "picker");
         menu.GetComponent<Button>().onClick.Invoke();
         if (menu.gameObject.activeSelf) throw new Exception("Dismiss");
@@ -111,6 +113,11 @@ internal sealed class CurrencyChecks : MonoBehaviour
             var test = CurrencyNetwork.Run(main, trigger, grid, amount, File.ReadAllLines(path), Log);
             while (test.MoveNext()) yield return test.Current;
             yield break;
+        }
+        if (expected == "RUB")
+        {
+            var auto = AutoChecks.Run(main, trigger, grid, badge, file, Log);
+            while (auto.MoveNext()) yield return auto.Current;
         }
         var price = Instantiate(amount, panel);
         price.name = "PriceCheck";

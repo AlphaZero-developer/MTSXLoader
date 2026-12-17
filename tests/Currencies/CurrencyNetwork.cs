@@ -25,12 +25,13 @@ internal static class CurrencyNetwork
         main.multiplayer = true;
         main.settings_autoPauseForMultiplayer = false;
         main.myID = server ? 100000 : 100001;
+        main.myPubS_.myID = main.myID;
+        main.myPubS_.country = server ? 8 : 0;
         main.money = 100;
         main.year = 1976;
         main.month = 1;
         yield return null;
-        trigger.onClick.Invoke();
-        grid.Find(server ? "RUB" : "USD").GetComponent<Button>().onClick.Invoke();
+        log("AUTO studio=" + main.myPubS_.country);
         float deadline = Time.realtimeSinceStartup + 48;
         void WaitFor(string step)
         {

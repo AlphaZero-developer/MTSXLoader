@@ -64,7 +64,7 @@ internal static class Picker
         var blocker = Button(slot.parent, "CurrencyMenu", Vector2.zero, Vector2.zero, Color.clear);
         var root = (RectTransform)blocker.transform;
         root.anchorMax = Vector2.one;
-        var heading = Box(root, "Rate", slot.anchoredPosition + new Vector2(0, 232),
+        var heading = Box(root, "Rate", slot.anchoredPosition + new Vector2(0, 261),
             new Vector2(280, 27));
         heading.gameObject.AddComponent<Image>().color = new Color32(27, 105, 154, 255);
         var rate = Box(heading, "Value", new Vector2(140, 13.5f),
@@ -74,6 +74,17 @@ internal static class Picker
         rate.fontSize = 14;
         rate.alignment = TextAnchor.MiddleCenter;
         rate.raycastTarget = false;
+        var auto = Button(root, "Auto", slot.anchoredPosition + new Vector2(0, 233),
+            new Vector2(280, 29), Color.white);
+        auto.onClick.AddListener(() => select(-1));
+        var title = Box(auto.transform, "Label", new Vector2(140, 14.5f),
+            new Vector2(275, 27)).gameObject.AddComponent<Text>();
+        title.font = native;
+        title.fontSize = 14;
+        title.fontStyle = FontStyle.Bold;
+        title.alignment = TextAnchor.MiddleCenter;
+        title.raycastTarget = false;
+        title.color = new Color32(35, 35, 35, 255);
         var panel = Box(root, "Options", slot.anchoredPosition + new Vector2(0, 126),
             new Vector2(280, 186));
         panel.gameObject.AddComponent<Image>().color = new Color32(50, 50, 50, 255);

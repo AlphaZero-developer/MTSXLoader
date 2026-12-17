@@ -25,7 +25,6 @@ Write-Output $run
 try {
     $assembly = "$data/Managed/Assembly-CSharp.dll"
     Copy-Item -LiteralPath "$source/Managed" -Destination "$data/Managed" -Recurse
-    if (!$Installed) { Copy-Item "$player/Mgs.Player.dll" "$data/Managed" -Force }
     if ($Peer) { @($Peer,$Port) | Set-Content "$run/network.txt" -Encoding ascii }
     Add-Type -Path "$player/Mono.Cecil.dll"
     $module = [Mono.Cecil.ModuleDefinition]::ReadModule([IO.MemoryStream]::new(

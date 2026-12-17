@@ -21,7 +21,7 @@ internal sealed class CurrencyBar : MonoBehaviour
     Button trigger, blocker;
     Text badge;
     readonly Button[] choices = new Button[Codes.Length];
-    int current, preferred, date;
+    int current, preferred, date, country, year;
     decimal rate;
     bool comma;
     string file;
@@ -49,10 +49,10 @@ internal sealed class CurrencyBar : MonoBehaviour
             trigger.GetComponent<RectTransform>().anchorMax = slot.anchorMax;
             badge = Picker.Sign(trigger.transform, symbols, Vector2.zero, 24);
             trigger.onClick.AddListener(Open);
-            int index = 0;
+            int index = -1;
             try
             {
-                if (File.Exists(file)) index = Math.Max(0, Array.IndexOf(Codes, File.ReadAllText(file).Trim()));
+                if (File.Exists(file)) index = Array.IndexOf(Codes, File.ReadAllText(file).Trim());
             }
             catch (Exception ex) { Log("Read currency: " + ex.Message); }
             Select(index, false);
@@ -67,6 +67,7 @@ internal sealed class CurrencyBar : MonoBehaviour
     void Open()
     {
         if (gui.menuOpen) return;
+        Refresh();
         if (!blocker)
         {
             blocker = Picker.Popup(trigger, native, symbols, Codes, Signs, choices,
@@ -80,6 +81,14 @@ internal sealed class CurrencyBar : MonoBehaviour
 
     void UpdateOptions()
     {
+        var auto = blocker.transform.Find("Auto");
+        auto.GetComponent<Image>().color = preferred < 0
+            ? new Color32(131, 192, 230, 255) : new Color32(244, 244, 244, 255);
+        var names = main.tS_ ? main.tS_.country_EN : null;
+        bool ru = main.settings_.language == 9 || (main.settings_.language == 0 &&
+            names?.Length > 1 && names[0]?.Trim() == "США");
+        auto.Find("Label").GetComponent<Text>().text = ru ? "Авто по стране студии" :
+            "Auto by studio country";
         string code = Codes[current];
         string number = rate.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture);
         if (comma) number = number.Replace('.', ',');
@@ -104,7 +113,10 @@ internal sealed class CurrencyBar : MonoBehaviour
     void Refresh()
     {
         date = RateCalendar.Date(main);
-        int index = preferred;
+        year = main.year;
+        country = StudioCurrency.Country(main);
+        int index = preferred < 0
+            ? Array.IndexOf(Codes, StudioCurrency.Resolve(country, year)) : preferred;
         decimal next = RateCalendar.Get(Codes[index], date);
         if (next == 0) { index = Array.IndexOf(Codes, "USD"); next = 1; }
         bool separator = main.GetMoney(1000, false).Contains(",");
@@ -127,7 +139,7 @@ internal sealed class CurrencyBar : MonoBehaviour
 
     void Select(int index, bool save)
     {
-        if (save && RateCalendar.Get(Codes[index], RateCalendar.Date(main)) == 0) return;
+        if (save && index >= 0 && RateCalendar.Get(Codes[index], RateCalendar.Date(main)) == 0) return;
         preferred = index;
         Close();
         Refresh();
@@ -140,7 +152,7 @@ internal sealed class CurrencyBar : MonoBehaviour
                 if ((File.Exists(path) || Directory.Exists(path)) &&
                     (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
                     throw new IOException("Unexpected link");
-            File.WriteAllText(tmp, Codes[index]);
+            File.WriteAllText(tmp, index < 0 ? "AUTO" : Codes[index]);
             if (File.Exists(file)) File.Replace(tmp, file, null);
             else File.Move(tmp, file);
         }
@@ -155,7 +167,8 @@ internal sealed class CurrencyBar : MonoBehaviour
     void LateUpdate()
     {
         if (!trigger || !gui || !main) { enabled = false; return; }
-        if (date != RateCalendar.Date(main)) Refresh();
+        if (date != RateCalendar.Date(main) || (preferred < 0 &&
+            (year != main.year || country != StudioCurrency.Country(main)))) Refresh();
         if (gui.menuOpen || !trigger.gameObject.activeInHierarchy) Close();
     }
 
