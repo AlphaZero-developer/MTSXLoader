@@ -35,6 +35,8 @@ internal sealed partial class PlayerProbe
             var label = Plugin.AttachVersion(start);
             Check(label == Plugin.AttachVersion(start) && !label.raycastTarget &&
                 label.text.Contains("MTSXLoader "), "MENU versions");
+            Check(label.text.Contains("CountryEras ") ==
+                File.Exists(Path.Combine(Plugin.Root, "eras.flag")), "MENU CountryEras state");
             PreviewMenu(start);
             void Test(string name, object module)
             {

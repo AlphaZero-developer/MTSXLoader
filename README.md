@@ -8,11 +8,13 @@
   первого, публикует их и сохраняет очередь. Работает в одиночной игре.
 * [Countries](src/Runtime/Player/Countries) добавляет 250 стран и территорий с флагами,
   локализованным поиском и сортировкой. Всем участникам нужна одинаковая версия.
+* [CountryEras](docs/Countries.md#countryeras) меняет названия и флаги по игровому году.
+  Для дополнительных стран оставь Countries включённым.
 * Активные моды и версия загрузчика видны в левом верхнем углу главного меню.
 
 ## Установка
 
-Скачай [MTSXLoader-0.22.1.zip](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/v0.22.1).
+Скачай [MTSXLoader-0.23.0.zip](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/v0.23.0).
 Требуются PowerShell 7 и .NET 11, для фоновой проверки нужен .NET Framework 4.7.2 или новее.
 Закрой игру. Распакуй архив вне игры, открой PowerShell в папке с Install-Native.ps1.
 Укажи свою папку игры. Первая команда установщика показывает план.
@@ -23,13 +25,14 @@ $game = 'D:\SteamLibrary\steamapps\common\Mad Games Tycoon 2'
 ./Install-Native.ps1 -Game $game -Apply
 ```
 
-Если уже установлена версия 0.21.0 или 0.22.0, вместо обычной установки выполни
+Если уже установлена версия 0.21.0 или 0.22.x, вместо обычной установки выполни
 `./Install-Native.ps1 -Game $game -Upgrade -Apply` из нового архива.
 Переход выполняется один раз и сохраняет сторонние моды и настройки.
-С версии 0.22.0 команда обновляет помощник, сохраняя уже разделённые моды.
+Команда обновляет помощник и подключает CountryEras. Для проверки всех трёх модов
+нужен новый MTSX.Update.exe из архива, одной замены Mgs.Player.dll недостаточно.
 
 Запускай через Steam. Для отключения отдельного мода создай disabled.flag в
-mods/AutoAddons или mods/Countries. Для безопасного режима создай mods/safe-mode.flag.
+mods/AutoAddons, mods/Countries или mods/CountryEras. Для безопасного режима создай mods/safe-mode.flag.
 Внешние пакеты *.mgs.xml и *.mgs.dll размещай в отдельных папках в mods.
 DLL получают права текущего пользователя. Устанавливай только доверенные пакеты.
 
@@ -47,6 +50,7 @@ DLL получают права текущего пользователя. Ус�
 | MTSXLoader | Mad Games Tycoon 2_Data/Managed/Mgs.Player.dll | v0.22.0 |
 | AutoAddons | mods/AutoAddons/AutoAddons.dll | AutoAddons-v1.0.0 |
 | Countries | mods/Countries/Countries.dll | Countries-v1.0.0 |
+| CountryEras | mods/CountryEras/CountryEras.mgs.dll | CountryEras-v1.1.1 |
 
 При запуске выполняется один запрос к [каталогу версий](updates.txt).
 Загрузчик сравнивает версии DLL, скачивает только обновлённые компоненты и

@@ -9,7 +9,7 @@ internal static class Check
     {
         ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
         var catalog = args.Length == 0 ? Release.Catalog() : File.ReadAllText(args[0]);
-        foreach (var id in new[] { "AutoAddons", "Countries", "MTSXLoader" })
+        foreach (var id in new[] { "AutoAddons", "Countries", "CountryEras", "MTSXLoader" })
         {
             var old = new Version(0,0,0);
             var release = Release.Check(catalog, id, old) ?? throw new Exception(id);

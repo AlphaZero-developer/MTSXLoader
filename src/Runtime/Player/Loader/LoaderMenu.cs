@@ -42,27 +42,56 @@ public sealed partial class Plugin
         if (menu) badge = AttachVersion(menu);
     }
 
+    static string EraVersion()
+    {
+        foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            if (assembly.GetName().Name != "CountryEras.mgs") continue;
+            var type = assembly.GetType("CountryEras.CountryErasMod");
+            if (type == null) continue;
+            var active = type.GetProperty("Active");
+            // CountryEras 1.1.0 predates the activation property.
+            if (active?.GetValue(null) is true ||
+                (active == null && assembly.GetName().Version.ToString(3) == "1.1.0"))
+                return assembly.GetName().Version.ToString(3);
+        }
+        return null;
+    }
+
     internal static Text AttachVersion(Menu_Start menu)
     {
-        var native = menu.uiObjects[0].GetComponent<Text>();
         var existing = menu.transform.Find("MTSXLoader");
         if (existing) return existing.GetComponent<Text>();
-        var obj = new GameObject("MTSXLoader", typeof(RectTransform), typeof(Text), typeof(Shadow));
+        var footer = menu.transform.Find("CopyrightText")?.GetComponent<Text>();
+        var native = footer ? footer : menu.uiObjects[0].GetComponent<Text>();
+        var obj = new GameObject("MTSXLoader", typeof(RectTransform), typeof(Text));
         obj.layer = native.gameObject.layer;
         var text = obj.GetComponent<Text>();
         var r = text.rectTransform;
         r.SetParent(menu.transform, false);
         r.anchorMin = r.anchorMax = r.pivot = Vector2.up;
         r.anchoredPosition = new Vector2(12, -10);
-        r.sizeDelta = new Vector2(320, 68);
+        r.sizeDelta = new Vector2(310, 100);
         text.font = native.font;
-        text.fontSize = 14;
+        text.fontStyle = native.fontStyle;
+        text.fontSize = native.fontSize;
+        text.color = native.color;
         text.alignment = TextAnchor.UpperLeft;
-        text.color = Color.white;
         text.raycastTarget = false;
-        text.text = "MTSXLoader " + LoaderVersion +
-            (Addons != null ? "\nAutoAddons " + VersionOf(Addons) : "") +
-            (Countries != null ? "\nCountries " + VersionOf(Countries) : "");
+        foreach (var effect in native.GetComponents<Shadow>())
+        {
+            Shadow copy = effect is Outline ? obj.AddComponent<Outline>() : obj.AddComponent<Shadow>();
+            copy.effectColor = effect.effectColor;
+            copy.effectDistance = effect.effectDistance;
+            copy.useGraphicAlpha = effect.useGraphicAlpha;
+        }
+        var versions = new System.Collections.Generic.List<string>();
+        if (Addons != null) versions.Add("AutoAddons " + VersionOf(Addons));
+        if (Countries != null) versions.Add("Countries " + VersionOf(Countries));
+        var era = EraVersion();
+        if (era != null) versions.Add("CountryEras " + era);
+        text.text = "MTSXLoader " + LoaderVersion;
+        if (versions.Count > 0) text.text += "\n" + string.Join("\n", versions);
         return text;
     }
 }

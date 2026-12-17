@@ -41,8 +41,13 @@ internal sealed partial class PlayerProbe
             Canvas.ForceUpdateCanvases();
             var label = copy.transform.Find("MTSXLoader").GetComponent<Text>();
             Check(label.cachedTextGenerator.vertexCount > 0 &&
-                label.rectTransform.anchorMin == Vector2.up && label.canvasRenderer.GetInheritedAlpha() > 0,
+                label.alignment == TextAnchor.UpperLeft && label.rectTransform.anchorMin == Vector2.up && label.canvasRenderer.GetInheritedAlpha() > 0,
                 "MENU visible label");
+            var footer = copy.transform.Find("CopyrightText").GetComponent<Text>();
+            Check(label.font == footer.font && label.fontStyle == footer.fontStyle &&
+                label.fontSize == footer.fontSize && label.GetComponents<Shadow>().Length ==
+                footer.GetComponents<Shadow>().Length, "MENU footer typography");
+            Write("MENU " + label.text.Replace("\n", " "));
             camera.Render();
             RenderTexture.active = target;
             pixels.ReadPixels(new Rect(0,0,1920,1080),0,0);

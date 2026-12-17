@@ -65,7 +65,7 @@ internal static class Program
             File.WriteAllText(Local("update.log"), "");
             var catalog = Release.Catalog();
             var updates = new List<Action>();
-            foreach (var id in new[] { "MTSXLoader", "AutoAddons", "Countries" })
+            foreach (var id in new[] { "MTSXLoader", "AutoAddons", "Countries", "CountryEras" })
             {
                 try
                 {
@@ -101,7 +101,7 @@ internal static class Program
     }
 
     static string Target(string id) => id == "MTSXLoader" ? Player :
-        Path.Combine("mods", id, id + ".dll");
+        Path.Combine("mods", id, Release.Asset(id));
 
     static bool Enabled(string id)
     {
@@ -109,7 +109,9 @@ internal static class Program
         if (Disabled() || !File.Exists(target)) return false;
         if (id == "MTSXLoader") return true;
         var dir = Path.GetDirectoryName(target);
-        return !File.Exists(Path.Combine(dir, "disabled.flag")) &&
+        return !File.Exists(target + ".disabled") &&
+            !File.Exists(Path.Combine(dir, "safe-mode.flag")) &&
+            !File.Exists(Path.Combine(dir, "disabled.flag")) &&
             !File.Exists(Path.Combine(dir, "offline.flag"));
     }
 

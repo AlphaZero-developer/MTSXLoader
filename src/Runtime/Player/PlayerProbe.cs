@@ -49,7 +49,8 @@ internal sealed partial class PlayerProbe : MonoBehaviour
             bool safe = File.Exists(Path.Combine(Plugin.Root, "MgsMods", "safe-mode.flag"));
             bool custom = File.Exists(Path.Combine(Plugin.Root, "custom.flag"));
             int count = Plugin.Mods.Count;
-            Check(safe ? count == 0 : custom ? count > 0 : count == 10, "mods=" + count);
+            int expected = File.Exists(Path.Combine(Plugin.Root, "eras.flag")) ? 11 : 10;
+            Check(safe ? count == 0 : custom ? count > 0 : count == expected, "mods=" + count);
             RenderModel();
             if (custom && !safe)
             {

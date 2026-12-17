@@ -10,6 +10,9 @@ $player=Join-Path $PSScriptRoot 'artifacts\player'
 if(!(Test-Path "$player\Mgs.PlayerBuild.dll")){$player=Join-Path $PSScriptRoot 'player'}
 $paths=@("$managed\Mgs.ModApi.dll","$managed\Mgs.Player.dll",'mods\AutoAddons\enabled.flag','mods\Countries\enabled.flag','MgsNative\MTSX.Update.exe',
     'mods\AutoAddons\AutoAddons.dll','mods\Countries\Countries.dll')
+$adopt=$false
+$eras='mods\CountryEras\CountryEras.mgs.dll'
+$paths+=$eras
 function Get-Digest([string]$File){(Get-FileHash -LiteralPath $File -Algorithm SHA256).Hash}
 function Assert-Closed {
     if(Get-Process 'Mad Games Tycoon 2' -ErrorAction SilentlyContinue){throw 'Close Mad Games Tycoon 2 first'}
@@ -17,7 +20,7 @@ function Assert-Closed {
 Assert-Closed
 if(!(Test-Path -LiteralPath "$root\Mad Games Tycoon 2.exe") -or
     (Get-Content -LiteralPath "$root\steam_appid.txt" -Raw).Trim() -ne '1342330'){throw 'Unexpected Steam game'}
-foreach($rel in @('.','Mad Games Tycoon 2_Data',$managed,'mods','mods\AutoAddons','mods\Countries',
+foreach($rel in @('.','Mad Games Tycoon 2_Data',$managed,'mods','mods\AutoAddons','mods\Countries','mods\CountryEras',
     'MgsNative','MgsNative\patched.sha256','MgsNative\original.bin','MgsNative\installed.json',"$managed\Assembly-CSharp.dll")+$paths){
     $item=Get-Item -LiteralPath (Join-Path $root $rel) -Force -ErrorAction SilentlyContinue
     if($item -and ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw "Unexpected link $rel"}
@@ -27,8 +30,17 @@ if(Test-Path -LiteralPath $manifest){
     $info=Get-Content -LiteralPath $manifest -Raw|ConvertFrom-Json
     if((Get-Digest "$state\original.bin") -ne $original){throw 'Backup mismatch'}
     if($hash -notin @($info.Patched,$original)){throw 'Game updated. No files replaced.'}
+    if($Upgrade -and !$info.Files.$eras -and (Test-Path -LiteralPath "$root\$eras")){
+        $old=Get-Digest "$root\$eras"
+        if($old -in @('887BF0884091163DAB61E2B6018D97B62C91657F9B449A0297A5780958A1E110',
+            (Get-Digest "$player\CountryEras.mgs.dll"))){
+            $info.Files|Add-Member -NotePropertyName $eras -NotePropertyValue $old -Force
+            $adopt=$true
+        }
+    }
     foreach($rel in $paths){
         $file=Join-Path $root $rel
+        if($rel -eq $eras -and !$info.Files.$eras -and !$Upgrade){continue}
         if((Test-Path -LiteralPath $file) -and (Get-Digest $file) -ne $info.Files.$rel){
             throw "Modified after installation: $rel"
         }
@@ -40,13 +52,14 @@ if(Test-Path -LiteralPath $manifest){
         if($info.Files.($changed[2]) -or $info.Files.($changed[3])){
             $changed=$changed[0..1]
         }
+        if($adopt -or !$info.Files.$eras){$changed+=$eras}
         $installed=[version](Get-Item "$root\$managed\Mgs.Player.dll").VersionInfo.FileVersion
         $candidate=[version](Get-Item "$player\Mgs.Player.dll").VersionInfo.FileVersion
         if($installed -gt $candidate){throw 'Installed loader is newer'}
         foreach($rel in $changed){
             $src=Join-Path $player (Split-Path $rel -Leaf)
             if(!(Test-Path -LiteralPath $src -PathType Leaf)){throw "Missing $src"}
-            if($rel.StartsWith('mods') -and !(Test-Path (Split-Path "$root\$rel"))){
+            if($rel -ne $eras -and $rel.StartsWith('mods') -and !(Test-Path (Split-Path "$root\$rel"))){
                 throw "Missing mod directory for $rel"
             }
         }
@@ -58,7 +71,9 @@ if(Test-Path -LiteralPath $manifest){
         New-Item -ItemType Directory -Path $backup|Out-Null
         $added=@()
         $replaced=@()
+        $create=$changed -contains $eras -and !(Test-Path "$root\mods\CountryEras")
         try {
+            if($create){New-Item -ItemType Directory "$root\mods\CountryEras"|Out-Null}
             foreach($rel in $changed){
                 $leaf=Split-Path $rel -Leaf
                 $path=Join-Path $root $rel
@@ -86,6 +101,7 @@ if(Test-Path -LiteralPath $manifest){
                 [IO.File]::Replace("$backup\$leaf","$root\$rel","$backup\$leaf.failed")
             }
             foreach($rel in $added){Remove-Item -LiteralPath "$root\$rel"}
+            if($create){[IO.Directory]::Delete("$root\mods\CountryEras")}
             throw
         }
         Write-Output $backup
@@ -113,7 +129,7 @@ if(Test-Path -LiteralPath $manifest){
         $file=Join-Path $state $name
         if(Test-Path -LiteralPath $file){Remove-Item -LiteralPath $file}
     }
-    foreach($dir in 'mods\AutoAddons','mods\Countries','mods','MgsNative'){
+    foreach($dir in 'mods\AutoAddons','mods\Countries','mods\CountryEras','mods','MgsNative'){
         $path=Join-Path $root $dir
         if((Test-Path -LiteralPath $path) -and !(Get-ChildItem -LiteralPath $path -Force)){
             [IO.Directory]::Delete($path)
@@ -136,12 +152,12 @@ try {
     dotnet "$player\Mgs.PlayerBuild.dll" "$root\$managed" $stage play agents world
     if($LASTEXITCODE){throw 'Player build failed'}
     [IO.File]::Copy("$player\MTSX.Update.exe","$stage\MTSX.Update.exe")
-    foreach($name in 'Countries.dll','AutoAddons.dll'){
+    foreach($name in 'Countries.dll','AutoAddons.dll','CountryEras.mgs.dll'){
         [IO.File]::Copy("$player\$name","$stage\$name")
     }
     Assert-Closed
     if((Get-Digest $dll) -ne $original){throw 'Assembly changed'}
-    foreach($rel in 'MgsNative','mods','mods\AutoAddons','mods\Countries'){
+    foreach($rel in 'MgsNative','mods','mods\AutoAddons','mods\Countries','mods\CountryEras'){
         $path=Join-Path $root $rel
         if(!(Test-Path -LiteralPath $path)){
             New-Item -ItemType Directory -Path $path|Out-Null

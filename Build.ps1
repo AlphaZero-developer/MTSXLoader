@@ -12,6 +12,8 @@ try {
     Invoke-Build build src/Runtime/Player -c Release
     Invoke-Build build src/Runtime/Player/Addons -c Release
     Invoke-Build build src/Runtime/Player/Countries -c Release
+    Invoke-Build build examples/CountryEras -c Release
+    Copy-Item examples/CountryEras/bin/Release/net472/CountryEras.mgs.dll player -Force
     Copy-Item src/Runtime/Player/Addons/bin/Release/net472/AutoAddons.dll player -Force
     Copy-Item src/Runtime/Player/Countries/bin/Release/net472/Countries.dll player -Force
     Copy-Item src/Runtime/Player/bin/Release/net472/Mgs.*.dll player -Force

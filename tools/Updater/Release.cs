@@ -10,13 +10,19 @@ internal sealed class Release
     const string Repo = "AlphaZero-developer/MTSXLoader";
     internal string Id, Digest;
     internal Version Version;
-    internal string FileName => Id == "MTSXLoader" ? "Mgs.Player.dll" : Id + ".dll";
+    internal static string Asset(string id) => id switch
+    {
+        "MTSXLoader" => "Mgs.Player.dll",
+        "CountryEras" => "CountryEras.mgs.dll",
+        "AutoAddons" or "Countries" => id + ".dll",
+        _ => throw new InvalidDataException("Unknown component")
+    };
+    internal string FileName => Asset(Id);
     internal string Tag => Id == "MTSXLoader" ? "v" + Version : Id + "-v" + Version;
 
     internal static Release Check(string catalog, string id, Version installed)
     {
-        if (id != "MTSXLoader" && id != "AutoAddons" && id != "Countries")
-            throw new InvalidDataException("Unknown component");
+        Asset(id);
         var line = Array.Find(catalog.Split('\n'),
             s => s.StartsWith("MTSX2 " + id + " ", StringComparison.Ordinal));
         if (line == null) return null;
