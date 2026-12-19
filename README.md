@@ -40,6 +40,7 @@
 | [**BetterSpeed**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/BetterSpeed-v1.1.0) | 1.1.0 | Добавляет скорости ×5, ×10 и ×25 в одиночной и сетевой игре. | [Отдельно](docs/BetterSpeed.md) |
 | [**Currencies**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/Currencies-v1.2.0) | 1.2.0 | Подбирает валюту по стране студии и дате. Вручную можно выбрать одну из 18 валют. | [Отдельно](docs/Currencies.md) |
 | [**MarketEvents**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/MarketEvents-v1.1.0) | 1.1.0 | В 1991 году снижает недельный спрос на игры российских студий на 70%. Кризис затрагивает и конкурентов. | [Через скрипт](docs/MarketEvents.md) |
+| [**More Events**](docs/MoreEvents.md) | 1.0.0 | 50 событий для одиночной кампании. Меняют штат, бюджет, проекты и сроки конкурентов. | [Сборка и установка](docs/MoreEvents.md) |
 | [**More Logo**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/MoreLogo-v1.0.0) | 1.0.0 | Добавляет [100 логотипов студий](docs/MoreLogo/gallery.png) без надписей. | [Отдельно](docs/MoreLogo.md) |
 
 Для сетевой партии установите одинаковые версии Countries, BetterSpeed и MarketEvents у всех участников, если используете эти моды. Для сохранений с ГДР оставь включёнными Countries и CountryEras.
