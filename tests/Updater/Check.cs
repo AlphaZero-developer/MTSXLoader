@@ -7,6 +7,11 @@ internal static class Check
 {
     static void Main(string[] args)
     {
+        if (args.Length == 3 && args[0] == "--live-market")
+        {
+            Program.TestLiveMarket(args[1], args[2]);
+            return;
+        }
         if (args.Length == 4 && args[0] == "--stage")
         {
             var next = Release.Check(File.ReadAllText(args[1]), "MTSXUpdater", new Version(1,0,0));
@@ -32,7 +37,8 @@ internal static class Check
         ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
         var catalog = args.Length == 0 ? Release.Catalog() : File.ReadAllText(args[0]);
         foreach (var id in new[] { "AutoAddons", "Countries", "CountryEras", "MarketEvents",
-            "BetterSpeed", "Currencies", "PerkFilter", "EnginePort", "MTSXLoader", "MTSXUpdater" })
+            "BetterSpeed", "Currencies", "PerkFilter", "EnginePort", "LiveMarket",
+            "MTSXLoader", "MTSXUpdater" })
         {
             var old = new Version(0,0,0);
             var release = Release.Check(catalog, id, old) ?? throw new Exception(id);

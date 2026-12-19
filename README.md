@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/v0.27.0"><img alt="MTSXLoader 0.27.0" src="https://img.shields.io/badge/MTSXLoader-0.27.0-2563eb?style=flat-square"></a>
   <img alt="Steam Build 20855306" src="https://img.shields.io/badge/Steam-20855306-24364b?style=flat-square">
-  <a href="#моды"><img alt="9 модов" src="https://img.shields.io/badge/%D0%9C%D0%BE%D0%B4%D1%8B-9-0f766e?style=flat-square"></a>
+  <a href="#моды"><img alt="10 модов" src="https://img.shields.io/badge/%D0%9C%D0%BE%D0%B4%D1%8B-10-0f766e?style=flat-square"></a>
 </p>
 
 <p align="center">
@@ -18,7 +18,7 @@
 
 ## Зачем нужен MTSXLoader
 
-Установи загрузчик один раз и запускай игру через Steam как обычно. В комплекте уже есть автоматизация аддонов, расширенный выбор стран и исторические флаги. Ещё шесть модов можно добавить по отдельности.
+Установи загрузчик один раз и запускай игру через Steam как обычно. В комплекте уже есть автоматизация аддонов, расширенный выбор стран и исторические флаги. Ещё семь модов можно добавить по отдельности.
 
 - **Видно, что работает.** В главном меню отображаются версия загрузчика и активные моды.
 - **Можно отключить один мод или сразу все.** Для этого достаточно создать пустой файл в папке игры.
@@ -34,6 +34,7 @@
 | [**AutoAddons**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/AutoAddons-v1.0.0) | 1.0.0 | Создаёт и выпускает платные аддоны по образцу первого. Сохраняет очередь между запусками. Только для одиночной игры. | В комплекте |
 | [**Countries**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/Countries-v1.2.0) | 1.2.0 | Даёт выбор из 250 стран и территорий с флагами, поиском и сортировкой, в том числе в лобби. | [В комплекте](docs/Countries.md) |
 | [**CountryEras**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/CountryEras-v1.3.0) | 1.3.0 | Меняет названия и флаги стран по игровому году. Например, до 1990 года можно выбрать ФРГ или ГДР. | [В комплекте](docs/Countries.md#countryeras) |
+| [**Live Market**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/LiveMarket-v1.1.0) | 1.1.0 | Добавляет на старте игры конкурентов, историю франшиз и анонсы ближайших релизов. | [Отдельно](docs/LiveMarket.md) |
 | [**EnginePort**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/EnginePort-v1.0.0) | 1.0.0 | Позволяет перенести движок на другую совместимую платформу, даже если новых функций пока нет. | [Отдельно](docs/EnginePort.md#engineport) |
 | [**PerkFilter**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/PerkFilter-v1.0.0) | 1.0.0 | Ищет кандидатов по перку и профессии. Кнопка «Все» выбирает только тех, кто прошёл фильтр. | [Отдельно](docs/EnginePort.md#perkfilter) |
 | [**BetterSpeed**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/BetterSpeed-v1.1.0) | 1.1.0 | Добавляет скорости ×5, ×10 и ×25 в одиночной и сетевой игре. | [Отдельно](docs/BetterSpeed.md) |
@@ -104,7 +105,7 @@
 
 Если установлен MTSXLoader 0.21.0 или новее и обновления включены, дождись главного меню, закрой игру и запусти её снова. Нужны доступ к GitHub и права на запись в папку игры.
 
-Помощник сравнивает установленные версии с [каталогом](updates.txt), проверяет подписи и контрольные суммы, а после выхода заменяет файлы. Отключённые и изменённые вручную моды пропускаются. Для обновления EnginePort и PerkFilter нужен [MTSXUpdater 1.4.0](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/MTSXUpdater-v1.4.0) или новее.
+Помощник сравнивает установленные версии с [каталогом](updates.txt), проверяет подписи и контрольные суммы, а после выхода заменяет файлы. Отключённые и изменённые вручную моды пропускаются. Для обновления EnginePort и PerkFilter нужен [MTSXUpdater 1.4.0](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/MTSXUpdater-v1.4.0) или новее. Для Live Market нужен [MTSXUpdater 1.5.0](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/MTSXUpdater-v1.5.0) или новее. Обновляется DLL, оба каталога сохраняются.
 
 Журнал проверок — `MgsNative/update.log`. [Как работают проверка подписей, резервные копии и восстановление](docs/Updater.md).
 

@@ -1,0 +1,517 @@
+# Studio | genre Title; genre+weeks Announcement
+[1976]
+Atari | 0 Pong; 0 Pong Doubles; 0 Quadrapong; 0 Anti Aircraft; 0 Crash N' Score; 0 Jet Fighter; 0 Indy 800; 0 Hi-Way; 0 Shark Jaws; 0 Tank II; 0+1 Breakout
+Sega | 0 Bullet Mark; 0 Duck Shoot; 0 Last Inning; 0 Erase; 0+3 Heavyweight Champ
+Midway Games | 0 Gun Fight; 0 Wheels; 0 Wheels II; 0 TV Flipper; 0+2 Amazing Maze
+Taito Corp. | 0 Speed Race DX; 0 Western Gun; 0 Speed Race; 0 Attack; 0+5 Speed Race Twin
+
+[1985]
+Atari | 0 Paperboy; 5 Marble Madness; 5 I, Robot; 5+1 Gauntlet
+Nintendo | 0 Duck Hunt; 8 Excitebike; 8 Punch-Out!!; 0 Mario Bros.; 6+3 Super Mario Bros.
+Sega | 5 Flicky; 5 Zaxxon; 5 Congo Bongo; 17+2 Hang-On
+Namco | 0 Pac-Land; 5 Gaplus; 5 Xevious; 5+4 Baraduke
+Capcom | 5 1942; 5 Vulgus; 5 SonSon; 6+6 Ghosts 'n Goblins
+Konami | 5 Circus Charlie; 5 Time Pilot; 8 Hyper Sports; 5+5 Gradius
+Activision | 5 H.E.R.O.; 6 Pitfall II: Lost Caverns; 5 Ghostbusters; 7+7 Little Computer People
+Electronic Arts | 8 One on One: Dr. J vs. Larry Bird; 4 The Seven Cities of Gold; 3+8 The Bard's Tale
+Sierra | 2 King's Quest; 2 The Wizard and the Princess; 2+3 King's Quest II
+Infocom | 2 The Hitchhiker's Guide to the Galaxy; 2 Planetfall; 2+2 Wishbringer
+Epyx | 8 Summer Games; 5 Impossible Mission; 8+4 Winter Games
+Midway Games | 0 Tapper; 0 Timber; 0 Root Beer Tapper
+Taito Corp. | 5 Front Line; 5 Elevator Action; 5+2 The Fairyland Story
+Brøderbund | 1 Lode Runner; 1+1 Where in the World Is Carmen Sandiego?
+Origin Systems | 3 Ultima III: Exodus; 3+9 Ultima IV: Quest of the Avatar
+Hudson Soft | 0 Nuts & Milk; 6 Lode Runner (Famicom); 5+5 Star Force
+
+[1995]
+Nintendo | 6 Donkey Kong Country; 5 Super Metroid; 3 EarthBound; 6+2 Yoshi's Island
+Sega | 6 Sonic & Knuckles; 17 Daytona USA; 10 Virtua Fighter 2; 17+1 Sega Rally Championship
+Capcom | 10 Darkstalkers; 6 Mega Man X2; 10 Super Street Fighter II Turbo; 10+4 Street Fighter Alpha
+Konami | 5 Contra: Hard Corps; 5 Castlevania: Bloodlines; 3+5 Suikoden
+Namco | 10 Tekken; 17 Ridge Racer; 5+3 Time Crisis
+Electronic Arts | 17 The Need for Speed; 8 FIFA Soccer 95; 8 NHL 95; 8+2 NBA Live 96
+MicroProse | 4 UFO: Enemy Unknown; 9 Transport Tycoon; 4 Master of Magic; 4+1 X-COM: Terror from the Deep
+Blizzard Entertainment | 13 Warcraft: Orcs & Humans; 6 Blackthorne; 13+8 Warcraft II: Tides of Darkness
+Origin Systems | 14 System Shock; 7 Wing Commander III: Heart of the Tiger; 3 Ultima VIII: Pagan
+Sierra | 2 King's Quest VII; 17 NASCAR Racing; 2 Gabriel Knight; 2+6 Phantasmagoria
+Lucasfilm Games | 2 Sam & Max Hit the Road; 7 Star Wars: TIE Fighter; 14+2 Star Wars: Dark Forces
+Square | 3 Final Fantasy VI; 3 Live A Live; 3+3 Chrono Trigger
+Enix | 3 Illusion of Gaia; 3+6 Dragon Quest VI
+Midway Games | 10 Mortal Kombat II; 8 NBA Jam Tournament Edition; 10+3 Mortal Kombat 3
+SNK Corporation | 10 The King of Fighters '94; 10 Samurai Shodown II; 10+5 Fatal Fury 3
+Ubisoft | 6+4 Rayman
+Sony | 17 Motor Toon Grand Prix; 5+7 Twisted Metal
+Bethesda | 3 The Elder Scrolls: Arena; 14+4 The Terminator: Future Shock
+Activision | 2 Return to Zork; 7+5 MechWarrior 2: 31st Century Combat
+
+[2005]
+Nintendo | 6 Super Mario 64 DS; 8 Mario Power Tennis; 5 Metroid Prime 2: Echoes; 17+4 Mario Kart DS
+Microsoft | 14 Halo 2; 3 Fable; 17 Project Gotham Racing 2; 17+3 Forza Motorsport
+Sony | 17 Gran Turismo 4; 5 Ratchet & Clank: Up Your Arsenal; 14 Killzone; 5+2 God of War
+Capcom | 3 Monster Hunter; 5 Onimusha 3: Demon Siege; 5+1 Resident Evil 4
+Konami | 5 Metal Gear Solid 3: Snake Eater; 5 Silent Hill 4: The Room; 8+7 Pro Evolution Soccer 5
+Ubisoft | 14 Far Cry; 5 Prince of Persia: Warrior Within; 5 Splinter Cell: Pandora Tomorrow; 5+2 Splinter Cell: Chaos Theory
+Electronic Arts | 7 The Sims 2; 17 Need for Speed: Underground 2; 8 FIFA Football 2005; 14+5 Battlefield 2
+Rockstar Games | 5 Grand Theft Auto: San Andreas; 16 Red Dead Revolver; 17+3 Midnight Club 3: DUB Edition
+Blizzard Entertainment | 3 World of Warcraft; 13 Warcraft III: The Frozen Throne
+Activision | 14 Doom 3; 8 Tony Hawk's Underground 2; 5 Spider-Man 2; 14+9 Call of Duty 2
+Lucasfilm Games | 14 Star Wars: Battlefront; 3 Star Wars: Knights of the Old Republic II; 14+2 Star Wars: Republic Commando
+Sega | 5 Sonic Heroes; 9 Football Manager 2005; 5+6 Shadow the Hedgehog
+Namco | 0 Katamari Damacy; 10 Tekken 5; 10+6 Soulcalibur III
+Midway Games | 10 Mortal Kombat: Deception; 5 The Suffering; 5+5 Mortal Kombat: Shaolin Monks
+THQ | 13 Warhammer 40,000: Dawn of War; 5 The Incredibles; 5+4 Destroy All Humans!
+Atari | 14 Unreal Tournament 2004; 3 Forgotten Realms: Demon Stone; 5+5 The Matrix: Path of Neo
+Paradox Interactive | 4 Crusader Kings; 4+1 Hearts of Iron II
+
+[2015]
+Nintendo | 17 Mario Kart 8; 10 Super Smash Bros. for Wii U; 5 Bayonetta 2; 16+4 Splatoon
+Microsoft | 17 Forza Horizon 2; 14 Halo: The Master Chief Collection; 5 Sunset Overdrive; 6+2 Ori and the Blind Forest
+Sony | 5 Infamous Second Son; 17 Driveclub; 6 LittleBigPlanet 3; 3+3 Bloodborne
+Ubisoft | 14 Far Cry 4; 5 Watch Dogs; 5 Assassin's Creed Unity; 14+8 Rainbow Six Siege
+Electronic Arts | 3 Dragon Age: Inquisition; 8 FIFA 15; 7 The Sims 4; 14+2 Battlefield Hardline
+Activision | 14 Destiny; 14 Call of Duty: Advanced Warfare; 14+9 Call of Duty: Black Ops III
+Blizzard Entertainment | 4 Hearthstone; 3 Diablo III: Reaper of Souls; 19+5 Heroes of the Storm
+Rockstar Games | 5 Grand Theft Auto V; 5 Grand Theft Auto Online
+Bethesda | 14 Wolfenstein: The New Order; 5 The Evil Within; 3+10 Fallout 4
+Sega | 5 Alien: Isolation; 9 Football Manager 2015; 4+1 Total War: Attila
+Capcom | 10 Ultra Street Fighter IV; 3 Monster Hunter 4; 5+2 Resident Evil Revelations 2
+Konami | 5 Metal Gear Solid V: Ground Zeroes; 8 Pro Evolution Soccer 2015; 5+7 Metal Gear Solid V: The Phantom Pain
+CD Projekt Red | 3+4 The Witcher 3: Wild Hunt
+Paradox Interactive | 4 Europa Universalis IV; 11+2 Cities: Skylines
+2K | 4 Civilization: Beyond Earth; 8 NBA 2K15; 14 Borderlands: The Pre-Sequel; 14+1 Evolve
+Techland | 5 Dead Island: Riptide; 18+1 Dying Light
+Telltale | 2 The Wolf Among Us; 2 Tales from the Borderlands; 2+6 Minecraft: Story Mode
+FromSoftware | 3 Dark Souls II; 3+3 Dark Souls II: Scholar of the First Sin
+
+[2020]
+Nintendo | 6 Super Mario Maker 2; 5 Luigi's Mansion 3; 3 Pokémon Sword; 3 Fire Emblem: Three Houses; 7+3 Animal Crossing: New Horizons
+Sony | 5 Death Stranding; 5 Days Gone; 5 Concrete Genie; 5+5 The Last of Us Part II
+Microsoft | 16 Gears 5; 14 Halo: Reach; 4 Age of Empires II: Definitive Edition; 6+2 Ori and the Will of the Wisps
+Electronic Arts | 5 Star Wars Jedi: Fallen Order; 8 FIFA 20; 20 Apex Legends; 17 Need for Speed Heat; 8+8 FIFA 21
+Activision | 14 Call of Duty: Modern Warfare; 17 Crash Team Racing Nitro-Fueled; 20+2 Call of Duty: Warzone
+Blizzard Entertainment | 3 World of Warcraft Classic; 13+1 Warcraft III: Reforged
+Ubisoft | 16 The Division 2; 16 Ghost Recon Breakpoint; 9 Anno 1800; 5+9 Assassin's Creed Valhalla
+Capcom | 5 Resident Evil 2; 5 Devil May Cry 5; 3 Monster Hunter World: Iceborne; 5+4 Resident Evil 3
+Bethesda | 14 Rage 2; 14 Wolfenstein: Youngblood; 14+3 Doom Eternal
+FromSoftware | 5 Sekiro: Shadows Die Twice
+Sega | 5 Judgment; 9 Football Manager 2020; 4 Total War: Three Kingdoms; 3+1 Yakuza: Like a Dragon
+2K | 14 Borderlands 3; 8 NBA 2K20; 8 WWE 2K20; 4+4 XCOM: Chimera Squad
+Paradox Interactive | 4 Imperator: Rome; 4 Age of Wonders: Planetfall; 4+7 Crusader Kings III
+CD Projekt Red | 4 Gwent: The Witcher Card Game; 3+11 Cyberpunk 2077
+Riot Games | 4 Teamfight Tactics; 14+5 Valorant
+Rockstar Games | 5 Red Dead Redemption 2; 5 Red Dead Online
+Epic Games | 20 Fortnite
+Konami | 8 eFootball PES 2020; 5+5 Skelattack
+Codemasters | 17 F1 2019; 17 DiRT Rally 2.0; 17 GRID; 17+7 F1 2020
+
+# Rolling calendar for starts without a dedicated preset
+[@1975]
+Atari | 0 Pong
+Atari | 0 Jet Fighter
+Taito Corp. | 0 Western Gun
+Sega | 0 Bullet Mark
+Midway Games | 0 Gun Fight
+Atari | 0 Indy 800
+Taito Corp. | 0 Speed Race DX
+Midway Games | 0 Wheels
+Atari | 0 Tank II
+Sega | 0 Duck Shoot
+
+[@1976]
+Atari | 0 Breakout
+Taito Corp. | 0 Attack
+Sega | 0 Heavyweight Champ
+Midway Games | 0 Amazing Maze
+Atari | 0 Night Driver
+Atari | 0 Sprint 2
+
+[@1977]
+Atari | 0+1 Combat
+Sega | 0+2 Depth Charge
+Taito Corp. | 0+3 Barricade
+Midway Games | 0+4 Boot Hill
+Nintendo | 0+5 EVR Race
+Atari | 0 Canyon Bomber
+
+[@1978]
+Taito Corp. | 0+1 Space Invaders
+Atari | 0+2 Super Breakout
+Sega | 0+3 Blasto
+Midway Games | 0+4 Clowns
+Nintendo | 0+5 Computer Othello
+Namco | 0+6 Gee Bee
+
+[@1979]
+Atari | 0+1 Asteroids
+Namco | 0+2 Galaxian
+Sega | 0+3 Monaco GP
+Taito Corp. | 0+4 Lunar Rescue
+Nintendo | 0+5 Sheriff
+Midway Games | 0+6 Sea Wolf II
+
+[@1980]
+Namco | 0+1 Pac-Man
+Atari | 0+2 Missile Command
+Nintendo | 0+3 Radar Scope
+Sega | 0+4 Carnival
+Taito Corp. | 0+5 Space Chaser
+Activision | 0+6 Dragster
+Nintendo | 0 Space Firebird
+Atari | 0 Battlezone
+
+[@1981]
+Nintendo | 0+1 Donkey Kong
+Namco | 0+2 Galaga
+Konami | 0+3 Frogger
+Atari | 0+4 Centipede
+Sega | 0+5 Turbo
+Activision | 0+6 Kaboom!
+Taito Corp. | 0+7 Qix
+
+[@1982]
+Namco | 0+1 Dig Dug
+Nintendo | 0+2 Donkey Kong Jr.
+Activision | 0+3 Pitfall!
+Namco | 0 Pole Position
+Sega | 0+4 Zaxxon
+Midway Games | 0+5 Tron
+Konami | 0+6 Time Pilot
+Taito Corp. | 0+7 Jungle Hunt
+
+[@1983]
+Nintendo | 0+1 Mario Bros.
+Namco | 0+2 Mappy
+Sega | 0+3 Congo Bongo
+Atari | 0+4 Star Wars
+Konami | 0+5 Gyruss
+Taito Corp. | 0+6 Elevator Action
+Activision | 0+7 Keystone Kapers
+Electronic Arts | 4+8 M.U.L.E.
+
+[@1984]
+Atari | 0+1 Paperboy
+Nintendo | 0+2 Duck Hunt
+Capcom | 5+3 1942
+Konami | 8+4 Hyper Sports
+Sega | 5+5 Flicky
+Activision | 5+6 H.E.R.O.
+Namco | 6+7 Pac-Land
+Electronic Arts | 4+8 The Seven Cities of Gold
+
+[@1985]
+Nintendo | 6+1 Super Mario Bros.
+Atari | 5+2 Gauntlet
+Konami | 5+3 Gradius
+Capcom | 6+4 Ghosts 'n Goblins
+Sega | 17+5 Hang-On
+Taito Corp. | 6+6 The Fairyland Story
+Electronic Arts | 3+7 The Bard's Tale
+Namco | 5+8 Baraduke
+
+[@1986]
+Nintendo | 5+1 The Legend of Zelda
+Sega | 17+2 Out Run
+Taito Corp. | 6+3 Bubble Bobble
+Konami | 5+4 Castlevania
+Capcom | 5+5 Trojan
+Namco | 5+6 Rolling Thunder
+Electronic Arts | 7+7 Starflight
+
+[@1987]
+Capcom | 6+1 Mega Man
+Nintendo | 5+2 Zelda II: The Adventure of Link
+Konami | 5+3 Metal Gear
+Sega | 5+4 Shinobi
+Taito Corp. | 5+5 Operation Wolf
+Square | 3+6 Final Fantasy
+Electronic Arts | 8+7 Skate or Die!
+
+[@1988]
+Nintendo | 6+1 Super Mario Bros. 3
+Capcom | 5+2 Ghouls 'n Ghosts
+Sega | 5+3 Altered Beast
+Konami | 5+4 Super Contra
+Square | 3+5 Final Fantasy II
+Namco | 5+6 Splatterhouse
+Electronic Arts | 8+7 John Madden Football
+
+[@1989]
+Nintendo | 1+1 Tetris
+Capcom | 5+2 Final Fight
+Sega | 5+3 Golden Axe
+Konami | 5+4 Teenage Mutant Ninja Turtles
+Taito Corp. | 6+5 Rainbow Islands Extra
+Namco | 5+6 Burning Force
+Electronic Arts | 7+7 Populous
+
+[@1990]
+Nintendo | 6+1 Super Mario World
+Sega | 17+2 Super Monaco GP
+Capcom | 6+3 Mega Man 3
+Konami | 5+4 Parodius Da!
+Square | 3+5 Final Fantasy III
+Namco | 5+6 Phelios
+Electronic Arts | 5+7 The Immortal
+
+[@1991]
+Sega | 6+1 Sonic the Hedgehog
+Capcom | 10+2 Street Fighter II
+Nintendo | 5+3 The Legend of Zelda: A Link to the Past
+Square | 3+4 Final Fantasy IV
+Konami | 5+5 The Simpsons
+Electronic Arts | 17+6 Road Rash
+Namco | 17+7 Winning Run '91
+
+[@1992]
+Midway Games | 10+1 Mortal Kombat
+Nintendo | 17+2 Super Mario Kart
+Sega | 6+3 Sonic the Hedgehog 2
+Capcom | 10+4 Street Fighter II Turbo
+Square | 3+5 Final Fantasy V
+Konami | 5+6 Contra III: The Alien Wars
+Electronic Arts | 8+7 NHLPA Hockey '93
+
+[@1993]
+Nintendo | 5+1 Star Fox
+Sega | 5+2 Virtua Fighter
+Namco | 17+3 Ridge Racer
+Midway Games | 8+4 NBA Jam
+Capcom | 6+5 Mega Man X
+Square | 3+6 Secret of Mana
+Electronic Arts | 8+7 FIFA International Soccer
+
+[@1994]
+Nintendo | 6+1 Donkey Kong Country
+Sega | 6+2 Sonic & Knuckles
+Namco | 10+3 Tekken
+Square | 3+4 Final Fantasy VI
+Blizzard Entertainment | 13+5 Warcraft: Orcs & Humans
+Electronic Arts | 17+6 The Need for Speed
+Konami | 5+7 Contra: Hard Corps
+
+[@1995]
+Nintendo | 6+1 Yoshi's Island
+Sega | 17+2 Sega Rally Championship
+Square | 3+3 Chrono Trigger
+Capcom | 10+4 Street Fighter Alpha
+Blizzard Entertainment | 13+5 Warcraft II: Tides of Darkness
+Ubisoft | 6+6 Rayman
+Namco | 5+7 Time Crisis
+Sony | 5+8 Twisted Metal
+
+[@1996]
+Nintendo | 6+1 Super Mario 64
+Capcom | 5+2 Resident Evil
+Sega | 5+3 NiGHTS into Dreams
+Sony | 6+4 Crash Bandicoot
+Namco | 10+5 Soul Edge
+Electronic Arts | 17+6 The Need for Speed: Special Edition
+Konami | 3+7 Suikoden (US)
+
+[@1997]
+Nintendo | 17+1 Mario Kart 64
+Square | 3+2 Final Fantasy VII
+Sony | 17+3 Gran Turismo
+Namco | 10+4 Tekken 3
+Konami | 5+5 Castlevania: Symphony of the Night
+Microsoft | 13+6 Age of Empires
+Blizzard Entertainment | 3+7 Diablo
+Electronic Arts | 8+8 FIFA 98
+
+[@1998]
+Nintendo | 5+1 The Legend of Zelda: Ocarina of Time
+Konami | 5+2 Metal Gear Solid
+Blizzard Entertainment | 13+3 StarCraft
+Capcom | 5+4 Resident Evil 2
+Sega | 6+5 Sonic Adventure
+Sony | 6+6 Spyro the Dragon
+Electronic Arts | 17+7 Need for Speed III: Hot Pursuit
+
+[@1999]
+Nintendo | 10+1 Super Smash Bros.
+Square | 3+2 Final Fantasy VIII
+Sega | 5+3 Shenmue
+Capcom | 5+4 Resident Evil 3: Nemesis
+Microsoft | 13+5 Age of Empires II
+Activision | 8+6 Tony Hawk's Pro Skater
+Sony | 17+7 Gran Turismo 2
+
+[@2000]
+Electronic Arts | 7+1 The Sims
+Blizzard Entertainment | 3+2 Diablo II
+Square | 3+3 Final Fantasy IX
+Nintendo | 5+4 Majora's Mask
+Sega | 8+5 Jet Set Radio
+Capcom | 5+6 Resident Evil Code: Veronica
+Sony | 6+7 Spyro: Year of the Dragon
+
+[@2001]
+Microsoft | 14+1 Halo: Combat Evolved
+Rockstar Games | 5+2 Grand Theft Auto III
+Square | 3+3 Final Fantasy X
+Capcom | 5+4 Devil May Cry
+Nintendo | 10+5 Super Smash Bros. Melee
+Konami | 5+6 Metal Gear Solid 2
+Sony | 17+7 Gran Turismo 3
+
+[@2002]
+Nintendo | 5+1 Metroid Prime
+Rockstar Games | 5+2 Grand Theft Auto: Vice City
+Blizzard Entertainment | 13+3 Warcraft III: Reign of Chaos
+Ubisoft | 5+4 Splinter Cell
+Electronic Arts | 14+5 Battlefield 1942
+Square | 3+6 Kingdom Hearts
+Sony | 6+7 Ratchet & Clank
+
+[@2003]
+Activision | 14+1 Call of Duty
+Ubisoft | 5+2 Prince of Persia: The Sands of Time
+Electronic Arts | 17+3 Need for Speed: Underground
+Nintendo | 17+4 Mario Kart: Double Dash!!
+Microsoft | 7+5 Flight Simulator 2004
+Rockstar Games | 5+6 Manhunt
+Capcom | 5+7 Viewtiful Joe
+
+[@2004]
+Rockstar Games | 5+1 Grand Theft Auto: San Andreas
+Microsoft | 14+2 Halo 2
+Blizzard Entertainment | 3+3 World of Warcraft
+Ubisoft | 14+4 Far Cry
+Electronic Arts | 7+5 The Sims 2
+Konami | 5+6 Metal Gear Solid 3
+Capcom | 3+7 Monster Hunter
+
+[@2005]
+Capcom | 5+1 Resident Evil 4
+Sony | 5+2 God of War
+Microsoft | 17+3 Forza Motorsport
+Electronic Arts | 14+4 Battlefield 2
+Nintendo | 17+5 Mario Kart DS
+Activision | 14+6 Call of Duty 2
+Sega | 5+7 Yakuza
+
+[@2006]
+Microsoft | 16+1 Gears of War
+Nintendo | 8+2 Wii Sports
+Sony | 14+3 Resistance: Fall of Man
+Rockstar Games | 5+4 Bully
+Capcom | 5+5 Dead Rising
+Bethesda | 3+6 The Elder Scrolls IV: Oblivion
+Ubisoft | 14+7 Rainbow Six Vegas
+
+[@2007]
+Microsoft | 14+1 Halo 3
+Nintendo | 6+2 Super Mario Galaxy
+Ubisoft | 5+3 Assassin's Creed
+Sony | 5+4 Uncharted: Drake's Fortune
+Activision | 14+5 Call of Duty 4: Modern Warfare
+Electronic Arts | 14+6 Crysis
+2K | 14+7 BioShock
+
+[@2008]
+Rockstar Games | 5+1 Grand Theft Auto IV
+Bethesda | 3+2 Fallout 3
+Electronic Arts | 5+3 Dead Space
+Microsoft | 16+4 Gears of War 2
+Nintendo | 17+5 Mario Kart Wii
+Sony | 6+6 LittleBigPlanet
+Ubisoft | 14+7 Far Cry 2
+
+[@2009]
+Sony | 5+1 Uncharted 2: Among Thieves
+Ubisoft | 5+2 Assassin's Creed II
+Activision | 14+3 Modern Warfare 2
+Capcom | 5+4 Resident Evil 5
+Electronic Arts | 3+5 Dragon Age: Origins
+Microsoft | 17+6 Forza Motorsport 3
+Nintendo | 6+7 New Super Mario Bros. Wii
+
+[@2010]
+Rockstar Games | 5+1 Red Dead Redemption
+Microsoft | 14+2 Halo: Reach
+Sony | 5+3 God of War III
+Nintendo | 6+4 Super Mario Galaxy 2
+Blizzard Entertainment | 13+5 StarCraft II
+Electronic Arts | 3+6 Mass Effect 2
+2K | 14+7 BioShock 2
+
+[@2011]
+Bethesda | 3+1 The Elder Scrolls V: Skyrim
+Electronic Arts | 14+2 Battlefield 3
+Sony | 5+3 Uncharted 3
+Microsoft | 16+4 Gears of War 3
+Rockstar Games | 2+5 L.A. Noire
+Nintendo | 5+6 The Legend of Zelda: Skyward Sword
+Activision | 14+7 Modern Warfare 3
+
+[@2012]
+Blizzard Entertainment | 3+1 Diablo III
+Ubisoft | 14+2 Far Cry 3
+Microsoft | 14+3 Halo 4
+Electronic Arts | 3+4 Mass Effect 3
+Rockstar Games | 16+5 Max Payne 3
+2K | 14+6 Borderlands 2
+Bethesda | 5+7 Dishonored
+
+[@2013]
+Rockstar Games | 5+1 Grand Theft Auto V
+Sony | 5+2 The Last of Us
+Electronic Arts | 14+3 Battlefield 4
+2K | 14+4 BioShock Infinite
+Nintendo | 6+5 Super Mario 3D World
+Ubisoft | 5+6 Assassin's Creed IV: Black Flag
+Microsoft | 17+7 Forza Motorsport 5
+
+[@2014]
+Nintendo | 17+1 Mario Kart 8
+Activision | 14+2 Destiny
+Ubisoft | 5+3 Watch Dogs
+Electronic Arts | 7+4 The Sims 4
+Blizzard Entertainment | 4+5 Hearthstone
+Sony | 17+6 Driveclub
+Microsoft | 17+7 Forza Horizon 2
+
+[@2015]
+CD Projekt Red | 3+1 The Witcher 3: Wild Hunt
+Bethesda | 3+2 Fallout 4
+Sony | 3+3 Bloodborne
+Nintendo | 16+4 Splatoon
+Microsoft | 14+5 Halo 5: Guardians
+Konami | 5+6 Metal Gear Solid V
+Ubisoft | 14+7 Rainbow Six Siege
+
+[@2016]
+Blizzard Entertainment | 14+1 Overwatch
+Bethesda | 14+2 Doom
+Sony | 5+3 Uncharted 4
+Electronic Arts | 14+4 Battlefield 1
+Microsoft | 17+5 Forza Horizon 3
+Ubisoft | 16+6 The Division
+2K | 4+7 Civilization VI
+
+[@2017]
+Nintendo | 5+1 The Legend of Zelda: Breath of the Wild
+Sony | 5+2 Horizon Zero Dawn
+Ubisoft | 5+3 Assassin's Creed Origins
+Capcom | 5+4 Resident Evil 7
+Microsoft | 17+5 Forza Motorsport 7
+Electronic Arts | 3+6 Mass Effect: Andromeda
+Activision | 14+7 Call of Duty: WWII
+
+[@2018]
+Rockstar Games | 5+1 Red Dead Redemption 2
+Sony | 5+2 God of War
+Capcom | 3+3 Monster Hunter: World
+Nintendo | 10+4 Super Smash Bros. Ultimate
+Ubisoft | 14+5 Far Cry 5
+Microsoft | 17+6 Forza Horizon 4
+Bethesda | 3+7 Fallout 76
+
+[@2019]
+Sony | 5+1 Death Stranding
+Microsoft | 16+2 Gears 5
+Nintendo | 5+3 Luigi's Mansion 3
+Electronic Arts | 20+4 Apex Legends
+Capcom | 5+5 Devil May Cry 5
+Ubisoft | 9+6 Anno 1800
+2K | 14+7 Borderlands 3

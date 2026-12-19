@@ -1,6 +1,7 @@
 param(
     [Parameter(Mandatory)][ValidateSet('MTSXLoader','AutoAddons','Countries','CountryEras',
-        'MarketEvents','BetterSpeed','Currencies','PerkFilter','EnginePort','MTSXUpdater')][string]$Id,
+        'MarketEvents','BetterSpeed','Currencies','PerkFilter','EnginePort','LiveMarket',
+        'MTSXUpdater')][string]$Id,
     [Parameter(Mandatory)][string]$Player,
     [Parameter(Mandatory)][string]$Catalog,
     [Parameter(Mandatory)][string]$KeyName
@@ -9,7 +10,8 @@ $ErrorActionPreference='Stop'
 $file = switch ($Id) {
     'MTSXLoader' { 'Mgs.Player.dll' }
     'MTSXUpdater' { 'MTSX.Update.exe' }
-    { $_ -in 'CountryEras','MarketEvents','BetterSpeed','Currencies','PerkFilter','EnginePort' } {
+    { $_ -in 'CountryEras','MarketEvents','BetterSpeed','Currencies','PerkFilter','EnginePort',
+        'LiveMarket' } {
         "$Id.mgs.dll"
     }
     default { "$Id.dll" }

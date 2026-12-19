@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../examples/LiveMarket/Catalog.cs" Link="Catalog.cs" />
+    <Compile Include="../../../examples/LiveMarket/Series.cs" Link="Series.cs" />
+    <None Include="../../../examples/LiveMarket/series.txt" CopyToOutputDirectory="PreserveNewest"
+          Link="series.txt" />
+    <None Include="../../../examples/LiveMarket/games.txt" CopyToOutputDirectory="PreserveNewest"
+          Link="games.txt" />
+  </ItemGroup>
+</Project>

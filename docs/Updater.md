@@ -1,4 +1,8 @@
-# MTSXUpdater 1.4.0
+# MTSXUpdater 1.5.0
+
+Версия 1.5.0 добавляет [Live Market](LiveMarket.md). Обновляется только LiveMarket.mgs.dll.
+При первом переходе проверяется SHA-256 опубликованной DLL 1.1.0.
+Каталоги games.txt и series.txt остаются у пользователя.
 
 Версия 1.4.0 обновляет также [EnginePort и PerkFilter](EnginePort.md).
 При первом обновлении отдельной установки проверяется хеш релизной DLL 1.0.0.

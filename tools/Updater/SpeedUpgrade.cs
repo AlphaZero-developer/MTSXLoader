@@ -7,9 +7,14 @@ internal static partial class Program
     static void AdoptStandalone(string id, Dictionary<string,object> files, string path)
     {
         if (id != "BetterSpeed" && id != "Currencies" &&
-            id != "PerkFilter" && id != "EnginePort") return;
+            id != "PerkFilter" && id != "EnginePort" && id != "LiveMarket") return;
         var hash = Hash(Game(path));
-        if (id == "PerkFilter" || id == "EnginePort")
+        if (id == "LiveMarket")
+        {
+            if (hash != "9300C7A1056720EB1EDA918725BFB9924D15856779173FDE4DFBFCCA4174F599")
+                throw new InvalidDataException("Unrecognized LiveMarket installation");
+        }
+        else if (id == "PerkFilter" || id == "EnginePort")
         {
             string original = id == "PerkFilter"
                 ? "68E764E2DBE9106DF8EC45099AE3591F3B9CF707D5AED10C58B52F447BFA6C61"

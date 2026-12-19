@@ -14,3 +14,6 @@ obj/
 *.log
 *.pfx
 *.key
+
+/artifacts/live-market-*/
+/artifacts/LiveMarket-*.zip

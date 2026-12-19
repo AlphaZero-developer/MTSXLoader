@@ -65,7 +65,8 @@ internal static partial class Program
             CheckHelper(catalog);
             var updates = new List<Action>();
             foreach (var id in new[] { "MTSXLoader", "AutoAddons", "Countries", "CountryEras",
-                "MarketEvents", "BetterSpeed", "Currencies", "PerkFilter", "EnginePort" })
+                "MarketEvents", "BetterSpeed", "Currencies", "PerkFilter", "EnginePort",
+                "LiveMarket" })
             {
                 try
                 {

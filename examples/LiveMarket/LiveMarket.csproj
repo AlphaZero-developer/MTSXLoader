@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>LiveMarket.mgs</AssemblyName>
+    <Version>1.1.0</Version>
+    <Managed>$(MgtGame)\Mad Games Tycoon 2_Data\Managed</Managed>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Runtime/Api/Mgs.ModApi.csproj" Private="false" />
+    <Reference Include="$(Managed)\Assembly-CSharp.dll" Private="false" />
+    <Reference Include="$(Managed)\UnityEngine.CoreModule.dll" Private="false" />
+    <None Update="games.txt;series.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
