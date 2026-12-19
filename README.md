@@ -1,5 +1,9 @@
 <h1 align="center">MTSXLoader</h1>
 
+В этой ветке доступен [MTSX Installer для Windows 11 x64](docs/MTSXInstaller.md).
+Команда `./tools/Installer/Build.ps1 -Game $game` собирает два EXE в `artifacts`.
+В комплект входит локальная версия MTSXLoader 0.29.1.
+
 <p align="center">
   Загрузчик модов для <strong>Mad Games Tycoon 2</strong> на Windows
 </p>

@@ -41,24 +41,10 @@ internal static class StudioCurrency
         if (year <= 1991 && code is "ua" or "by" or "kz" or "kg" or "uz" or "tm" or
             "tj" or "az" or "am" or "ge" or "md" or "ee" or "lv" or "lt") return "RUB";
 
-        int euro = code switch
-        {
-            "de" or "fr" or "it" or "es" or "pt" or "nl" or "at" or "be" or "lu" or
-            "ie" or "fi" or "ax" or "gf" or "gp" or "mq" or "re" or "yt" => 1999,
-            "gr" => 2001,
-            "ad" or "mc" or "sm" or "va" or "me" or "xk" => 2002,
-            "si" => 2007, "cy" or "mt" => 2008, "sk" => 2009, "ee" => 2011,
-            "lv" => 2014, "lt" => 2015, "hr" => 2023, "bg" => 2026,
-            _ => 0
-        };
-        if (euro != 0 && year >= euro) return "EUR";
         return code switch
         {
-            "ru" or "su" => "RUB", "jp" => "JPY", "cn" => "CNY", "kr" => "KRW",
-            "gb" or "im" or "je" or "gg" => "GBP", "ca" => "CAD", "se" => "SEK",
-            "au" or "cx" or "cc" or "nf" or "ki" or "nr" or "tv" => "AUD",
-            "ch" or "li" => "CHF", "tr" => "TRY", "pl" => "PLN", "br" => "BRL",
-            "in" => "INR", "ua" => "UAH", "by" => "BYN", "kz" => "KZT",
+            "ru" or "su" => "RUB",
+            "gb" or "im" or "je" or "gg" => "GBP",
             _ => "USD"
         };
     }

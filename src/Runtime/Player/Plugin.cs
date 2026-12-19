@@ -65,8 +65,9 @@ public sealed partial class Plugin : MonoBehaviour
     void Awake()
     {
         journal = new Journal(Root, text => Debug.Log("[MGS] " + text));
-        journal.Write($"START sdk=0.21.0 unity={Application.unityVersion} bits={IntPtr.Size*8}");
+        journal.Write($"START sdk=0.21.1 unity={Application.unityVersion} bits={IntPtr.Size*8}");
         Mods = new Runtime(journal.Write);
+        EconomyBridge.Init(journal.Write);
         ConfigureStrategies();
         var record = Path.Combine(Root, "record.flag");
         if (File.Exists(record))
@@ -102,6 +103,7 @@ public sealed partial class Plugin : MonoBehaviour
                 if (recorder.Count > 0) recorder.Export(Path.Combine(Root, "training.csv"));
                 journal.Write("RECORD rows=" + recorder.Count);
             });
+        EconomyBridge.Reset();
         Mods?.Dispose();
         chat?.Dispose();
         journal?.Write($"SUMMARY errors={Mods?.Errors} pending={Mods?.Pending}");

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup>
+  <TargetFramework>net472</TargetFramework>
+  <OutputType>Exe</OutputType>
+  <LangVersion>latest</LangVersion>
+  <ImplicitUsings>enable</ImplicitUsings>
+  <PlatformTarget>x64</PlatformTarget>
+ </PropertyGroup>
+ <ItemGroup>
+  <Compile Include="../../Player/PatchBuilder.cs;../../Player/AddonPatch.cs;../../Player/AgentRolls.cs;../../Player/CountryPatch.cs"/>
+  <Compile Include="../../Updater/Release.cs;obj/Hooks.g.cs"/>
+  <EmbeddedResource Include="../../Updater/PublicKey.xml" LogicalName="PublicKey"/>
+  <PackageReference Include="Mono.Cecil" Version="0.11.6"/>
+ </ItemGroup>
+</Project>

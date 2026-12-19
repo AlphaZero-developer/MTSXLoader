@@ -8,12 +8,20 @@ public sealed class MarketEventsMod : Mod
 {
     public override string Id => "mgs.market-events";
     public static bool Active { get; private set; }
+    IDisposable subscription;
     FieldInfo slot;
     Func<gameScript, float, float> callback;
 
     public override void Load(Context context)
     {
-        if (callback != null) return;
+        if (callback != null || subscription != null) return;
+        if (typeof(gameScript).GetField("MgsEconomyVersion") != null)
+        {
+            subscription = Mgs.Economy.Economy.Register(Id, 100, new Crisis(context.Log));
+            Active = true;
+            context.Log("Economy demand hook active");
+            return;
+        }
         slot = typeof(gameScript).GetField("MgsWeeklyDemand", BindingFlags.Public | BindingFlags.Static);
         if (slot?.FieldType != typeof(Func<gameScript, float, float>))
         {
@@ -32,6 +40,8 @@ public sealed class MarketEventsMod : Mod
     {
         if (callback != null && ReferenceEquals(slot.GetValue(null), callback))
             slot.SetValue(null, null);
+        subscription?.Dispose();
+        subscription = null;
         Active = false;
         callback = null;
         slot = null;

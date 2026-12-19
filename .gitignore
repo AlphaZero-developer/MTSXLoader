@@ -19,3 +19,8 @@ obj/
 /artifacts/LiveMarket-*.zip
 /artifacts/setup-*/
 /artifacts/MGS-Setup-*.zip
+/tools/Installer/*/target/
+/artifacts/installer-*
+/artifacts/*.asset
+/artifacts/MTSXInstaller*
+/artifacts/visual-*/

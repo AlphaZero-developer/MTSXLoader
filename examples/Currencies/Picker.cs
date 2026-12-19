@@ -64,7 +64,7 @@ internal static class Picker
         var blocker = Button(slot.parent, "CurrencyMenu", Vector2.zero, Vector2.zero, Color.clear);
         var root = (RectTransform)blocker.transform;
         root.anchorMax = Vector2.one;
-        var heading = Box(root, "Rate", slot.anchoredPosition + new Vector2(0, 261),
+        var heading = Box(root, "Rate", slot.anchoredPosition + new Vector2(0, 111),
             new Vector2(280, 27));
         heading.gameObject.AddComponent<Image>().color = new Color32(27, 105, 154, 255);
         var rate = Box(heading, "Value", new Vector2(140, 13.5f),
@@ -74,7 +74,7 @@ internal static class Picker
         rate.fontSize = 14;
         rate.alignment = TextAnchor.MiddleCenter;
         rate.raycastTarget = false;
-        var auto = Button(root, "Auto", slot.anchoredPosition + new Vector2(0, 233),
+        var auto = Button(root, "Auto", slot.anchoredPosition + new Vector2(0, 83),
             new Vector2(280, 29), Color.white);
         auto.onClick.AddListener(() => select(-1));
         var title = Box(auto.transform, "Label", new Vector2(140, 14.5f),
@@ -85,15 +85,15 @@ internal static class Picker
         title.alignment = TextAnchor.MiddleCenter;
         title.raycastTarget = false;
         title.color = new Color32(35, 35, 35, 255);
-        var panel = Box(root, "Options", slot.anchoredPosition + new Vector2(0, 126),
-            new Vector2(280, 186));
+        var panel = Box(root, "Options", slot.anchoredPosition + new Vector2(0, 51),
+            new Vector2(280, 36));
         panel.gameObject.AddComponent<Image>().color = new Color32(50, 50, 50, 255);
         var shadow = panel.gameObject.AddComponent<Shadow>();
         shadow.effectDistance = new Vector2(2, -2);
         for (int i = 0; i < codes.Length; i++)
         {
             int index = i;
-            var cell = Button(panel, codes[i], new Vector2(48 + 92 * (i % 3), 168 - 30 * (i / 3)),
+            var cell = Button(panel, codes[i], new Vector2(48 + 92 * (i % 3), 18),
                 new Vector2(91, 29), Color.white);
             choices[i] = cell;
             var state = cell.colors;

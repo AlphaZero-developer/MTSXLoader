@@ -35,10 +35,17 @@ internal static class RateCalendar
         return Math.Max(197601, Math.Min(202512, date));
     }
 
+    internal static bool Estimated(string code, int date) =>
+        code == "RUB" && date > 199201 && date < 199207;
+
     internal static decimal Get(string code, int date)
     {
-        if ((code == "BRL" && date < 199407) || (code == "UAH" && date < 199609)
-            || (code == "BYN" && date < 201607)) return 0;
+        if (Estimated(code, date))
+        {
+            decimal jan = rates[(code, 199201)], jul = rates[(code, 199207)];
+            return Math.Round(jan * (decimal)Math.Pow((double)(jul / jan),
+                (date - 199201) / 6d), 6);
+        }
         if (rates.TryGetValue((code, date), out var month)) return month;
         return rates.TryGetValue((code, date / 100), out var year) ? year : 0;
     }

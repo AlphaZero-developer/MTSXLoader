@@ -20,11 +20,11 @@ public sealed class LiveMarketMod : Mod
         host = context;
         context.OnEvent = notice =>
         {
-            if (notice.Signal == Signal.Loaded) generation++;
-            if (notice.Signal != Signal.NewGame) return;
+            if (notice.Signal != Signal.Loaded && notice.Signal != Signal.NewGame) return;
+            int token = ++generation;
             var main = Object.FindObjectOfType<mainScript>();
             if (!main || main.multiplayer) return;
-            main.StartCoroutine(AfterSettings(main, ++generation));
+            main.StartCoroutine(AfterSettings(main, token, notice.Signal == Signal.NewGame));
         };
     }
 
@@ -35,12 +35,18 @@ public sealed class LiveMarketMod : Mod
         host = null;
     }
 
-    IEnumerator AfterSettings(mainScript main, int token)
+    IEnumerator AfterSettings(mainScript main, int token, bool newGame)
     {
         // InitNewGame fires before the settings menu advances the calendar.
         yield return null;
         if (!main || main.multiplayer || generation != token) yield break;
-        try { Seed(main); }
+        try
+        {
+            if (newGame) Seed(main);
+            // The HUD keeps a separate text cache even when the weekly table is current.
+            if (main.guiMain_ && main.games_ && main.games_.chartsWeekList != null)
+                main.guiMain_.UpdateCharts();
+        }
         catch (Exception ex) { host.Log(ex.ToString()); }
     }
 

@@ -1,0 +1,82 @@
+<Window x:Class="Mtsx.Shell" Title="MTSX Installer"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <Window.SystemBackdrop><MicaBackdrop Kind="BaseAlt"/></Window.SystemBackdrop>
+ <Grid x:Name="Root" RequestedTheme="Dark" RowDefinitions="48,*,68"
+       AllowDrop="True" DragOver="Over" Drop="Dropped">
+  <Grid.Resources>
+   <ResourceDictionary>
+    <ResourceDictionary.ThemeDictionaries>
+     <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="BackdropTint" Color="#DA101218"/>
+      <SolidColorBrush x:Key="Pane" Color="#DA191C23"/>
+      <SolidColorBrush x:Key="Soft" Color="#ABB4C6"/>
+      <SolidColorBrush x:Key="Blue" Color="#92B3FF"/>
+      <SolidColorBrush x:Key="Good" Color="#61D7A2"/>
+     </ResourceDictionary>
+     <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="BackdropTint" Color="#F5E9ECF3"/>
+      <SolidColorBrush x:Key="Pane" Color="#EAF8F9FC"/>
+      <SolidColorBrush x:Key="Soft" Color="#485468"/>
+      <SolidColorBrush x:Key="Blue" Color="#234EB2"/>
+      <SolidColorBrush x:Key="Good" Color="#116746"/>
+     </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+    <Style x:Key="Muted" TargetType="TextBlock">
+     <Setter Property="Foreground" Value="{ThemeResource Soft}"/>
+     <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="Card" TargetType="Border">
+     <Setter Property="CornerRadius" Value="10"/>
+     <Setter Property="Padding" Value="20"/>
+     <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}"/>
+     <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}"/>
+     <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+   </ResourceDictionary>
+  </Grid.Resources>
+  <Border Grid.RowSpan="3" Background="{ThemeResource BackdropTint}"/>
+  <Grid x:Name="TitleBar" Background="Transparent">
+   <StackPanel Orientation="Horizontal" Spacing="12" Margin="19,0" VerticalAlignment="Center">
+    <Path Data="M0,5 L10,0 20,5 10,10 Z M0,9 L10,14 20,9 20,12 10,17 0,12 Z M0,15 L10,20 20,15 20,18 10,23 0,18 Z" Fill="{ThemeResource Blue}"/>
+    <TextBlock Text="MTSX Installer" FontWeight="SemiBold" VerticalAlignment="Center"/>
+   </StackPanel>
+  </Grid>
+  <Grid Grid.Row="1" ColumnDefinitions="230,*" x:Name="Body">
+   <Grid Margin="14,24,14,16" RowDefinitions="Auto,*,Auto">
+    <StackPanel x:Name="Steps" Spacing="6"/>
+    <ComboBox Grid.Row="2" x:Name="Theme" SelectionChanged="SwitchTheme" SelectedIndex="0"
+              HorizontalAlignment="Stretch" AutomationProperties.Name="Тема оформления">
+     <x:String>Тёмная тема</x:String><x:String>Светлая тема</x:String><x:String>Как в системе</x:String>
+    </ComboBox>
+   </Grid>
+   <Border Grid.Column="1" Background="{ThemeResource Pane}" CornerRadius="14,0,0,14">
+    <Grid x:Name="ContentArea" Margin="30,23,30,18" RowDefinitions="Auto,Auto,*,Auto">
+     <StackPanel Spacing="5" Margin="0,0,0,18">
+      <TextBlock x:Name="Heading" Text="MTSX Installer" FontFamily="Segoe UI Variable Display"
+                 FontWeight="SemiBold" FontSize="28" TextWrapping="Wrap"/>
+      <TextBlock x:Name="Intro" Style="{StaticResource Muted}" Text="Установка модов для Mad Games Tycoon 2"/>
+     </StackPanel>
+     <StackPanel Grid.Row="1" x:Name="Tools" Spacing="8" Margin="0,0,0,8"/>
+     <ScrollViewer Grid.Row="2" x:Name="Scroll" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel x:Name="Panel" Spacing="8" Margin="0,0,10,6"/>
+     </ScrollViewer>
+     <StackPanel Grid.Row="3" Spacing="6">
+      <TextBlock x:Name="Summary" Style="{StaticResource Muted}" Margin="0,6,0,0"/>
+      <InfoBar x:Name="Error" Severity="Error" IsClosable="True" IsOpen="False"/>
+     </StackPanel>
+    </Grid>
+   </Border>
+  </Grid>
+  <Grid Grid.Row="2" Padding="22,0,30,0" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+   <StackPanel Orientation="Horizontal" Spacing="10">
+    <TextBlock Text="v1.0.0" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+    <HyperlinkButton Content="GitHub  ↗" NavigateUri="https://github.com/AlphaZero-developer/MTSXLoader"/>
+   </StackPanel>
+   <Button x:Name="Back" Grid.Column="2" Content="Назад" MinWidth="100" Click="Previous"/>
+   <Button x:Name="Next" Grid.Column="3" Content="Продолжить" MinWidth="154" IsEnabled="False"
+           Background="#92B3FF" Foreground="#101729"
+           Style="{StaticResource AccentButtonStyle}" Click="Forward"/>
+  </Grid>
+ </Grid>
+</Window>

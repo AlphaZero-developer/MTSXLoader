@@ -63,7 +63,7 @@ internal static partial class Program
             var updates = new List<Action>();
             foreach (var id in new[] { "MTSXLoader", "AutoAddons", "Countries", "CountryEras",
                 "MarketEvents", "BetterSpeed", "Currencies", "PerkFilter", "EnginePort",
-                "LiveMarket" })
+                "LiveMarket", "Competition" })
             {
                 try
                 {

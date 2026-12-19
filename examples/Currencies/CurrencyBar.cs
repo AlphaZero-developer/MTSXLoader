@@ -8,10 +8,9 @@ namespace Currencies;
 internal sealed class CurrencyBar : MonoBehaviour
 {
     internal Action<string> Log;
-    static readonly string[] Codes = { "RUB", "USD", "EUR", "GBP", "JPY", "CNY",
-        "UAH", "KZT", "BYN", "PLN", "TRY", "INR", "KRW", "BRL", "CHF", "CAD", "AUD", "SEK" };
-    static readonly string[] Signs = { "₽", "$", "€", "£", "¥", "CN¥",
-        "₴", "₸", "Br", "zł", "₺", "₹", "₩", "R$", "Fr", "C$", "A$", "kr" };
+    static readonly string[] Codes = { "RUB", "USD", "GBP" };
+    static readonly string[] Signs = { "₽", "$", "£" };
+    readonly OfficePrices prices = new OfficePrices();
 
     MoneyLabels labels;
     GUI_Main gui;
@@ -92,11 +91,12 @@ internal sealed class CurrencyBar : MonoBehaviour
         string code = Codes[current];
         string number = rate.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture);
         if (comma) number = number.Replace('.', ',');
-        string period = code == "RUB" && date >= 199207
+        string approx = RateCalendar.Estimated(code,date) ? "~" : "";
+        string period = code == "RUB" && date >= 199201
             ? $"{date % 100:00}.{date / 100}" : (date / 100).ToString();
         if (code == "RUB" && date < 199801) code = date < 199201 ? "SUR" : "RUR";
         blocker.transform.Find("Rate/Value").GetComponent<Text>().text =
-            code == "USD" ? "USD" : $"{period}     1 USD = {number} {code}";
+            code == "USD" ? "USD" : $"{period}     1 USD = {approx}{number} {code}";
         for (int i = 0; i < choices.Length; i++)
         {
             choices[i].interactable = RateCalendar.Get(Codes[i], date) > 0;
@@ -167,6 +167,7 @@ internal sealed class CurrencyBar : MonoBehaviour
     void LateUpdate()
     {
         if (!trigger || !gui || !main) { enabled = false; return; }
+        prices.Refresh(main);
         if (date != RateCalendar.Date(main) || (preferred < 0 &&
             (year != main.year || country != StudioCurrency.Country(main)))) Refresh();
         if (gui.menuOpen || !trigger.gameObject.activeInHierarchy) Close();
@@ -174,6 +175,7 @@ internal sealed class CurrencyBar : MonoBehaviour
 
     void OnDisable()
     {
+        prices.Restore(main);
         labels?.Dispose();
         if (original) original.enabled = wasEnabled;
         if (trigger) Destroy(trigger.gameObject);

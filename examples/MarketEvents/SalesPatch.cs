@@ -15,6 +15,12 @@ internal sealed class SalesPatch
     {
         var main = game.mS_;
         if (!main || game.releaseDate > 0) return demand;
+        Observe(main);
+        return Legacy(game,main,demand);
+    }
+
+    internal void Observe(mainScript main)
+    {
         if (lastWorld != main || lastYear != main.year)
         {
             bool ended = lastWorld == main && lastYear == 1991 && main.year == 1992;
@@ -26,6 +32,10 @@ internal sealed class SalesPatch
                 catch (Exception ex) { log("Market news unavailable: " + ex.Message); }
             }
         }
+    }
+
+    float Legacy(gameScript game, mainScript main, float demand)
+    {
         if (main.year != 1991 || demand <= 0 || game.developerID < 0) return demand;
         try
         {
