@@ -31,7 +31,7 @@ const STAMP: &str = r"MgsNative\patched.sha256";
 const KNOWN: &str = "6E7245D178C4C3213B45E627E89BD4A2051A172357BB439EDC2680892D5CFD8C";
 static STOP: AtomicBool = AtomicBool::new(false);
 fn check() -> Result<()> {
-    ensure!(!STOP.load(SeqCst), "Операция отменена");
+    ensure!(!STOP.load(SeqCst), crate::Fault("cancelled",None));
     Ok(())
 }
 fn hash(data: &[u8]) -> String {
@@ -85,14 +85,14 @@ fn run() -> Result<Value> {
         check()?;
         return Ok(json!({"games":found,"ms":start.elapsed().as_millis()}));
     }
-    note("Проверка совместимости");
+    note("compatibility");
     let root = find::folder(&q.root).canonicalize()?;
-    ensure!(root.join(EXE).is_file(), "Игра не найдена");
+    ensure!(root.join(EXE).is_file(), crate::Fault("no_game",None));
     let catalog = packages::load()?;
     if q.cmd == "list" {
         return inspect::list(&root, &catalog);
     }
-    ensure!(matches!(q.cmd.as_str(), "preview" | "apply"), "Неизвестная команда");
+    ensure!(matches!(q.cmd.as_str(), "preview" | "apply"), crate::Fault("bad_command",None));
     let _guard = system::lock(&root)?;
     system::idle()?;
     let mut p = plan::make(&root, &catalog, &q)?;
@@ -100,7 +100,7 @@ fn run() -> Result<Value> {
     if q.cmd == "preview" {
         return Ok(summary);
     }
-    ensure!(summary["token"] == q.token, "План изменился. Повтори проверку.");
+    ensure!(summary["token"] == q.token, crate::Fault("stale",None));
     packages::fetch(&mut p)?;
     check()?;
     tx::commit(&p)?;
@@ -109,6 +109,25 @@ fn run() -> Result<Value> {
     }
     Ok(json!({"done":true,"game":inspect::card(&root),"list":inspect::list(&root,&catalog)?}))
 }
+#[derive(Debug)]
+struct Fault(&'static str, Option<String>);
+impl std::fmt::Display for Fault {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result { f.write_str(self.0) }
+}
+impl std::error::Error for Fault {}
+fn failure(e: &anyhow::Error) -> Value {
+    if let Some(Fault(code,arg)) = e.downcast_ref::<Fault>() {
+        return json!({"code":code,"args":arg.iter().collect::<Vec<_>>()});
+    }
+    let os = e.chain().find_map(|x| x.downcast_ref::<std::io::Error>()?.raw_os_error());
+    match os {
+        Some(5) => json!({"code":"access","args":[]}),
+        Some(32 | 33) => json!({"code":"locked","args":[]}),
+        Some(112) => json!({"code":"disk","args":[]}),
+        Some(n) => json!({"code":"windows","args":[n]}),
+        None => json!({"code":"internal","args":[]}),
+    }
+}
 fn main() {
     match run() {
         Ok(v) => emit(json!({"result":v})),
@@ -116,7 +135,7 @@ fn main() {
             let denied = e.chain().any(|e| {
                 e.downcast_ref::<std::io::Error>().is_some_and(|io| io.raw_os_error() == Some(5))
             });
-            emit(json!({"error":format!("{e:#}"),"denied":denied}));
+            emit(json!({"error":crate::failure(&e),"denied":denied}));
             std::process::exit(1)
         }
     }

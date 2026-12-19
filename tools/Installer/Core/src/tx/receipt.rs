@@ -20,7 +20,7 @@ pub(super) fn protect(data: &[u8], seal: bool) -> Result<Vec<u8>> {
                 &mut out,
             )
         };
-        ensure!(ok != 0, "Не удалось проверить журнал в текущем профиле Windows");
+        ensure!(ok != 0, crate::Fault("receipt",None));
         let result = std::slice::from_raw_parts(out.pbData, out.cbData as usize).to_vec();
         LocalFree(out.pbData.cast());
         Ok(result)

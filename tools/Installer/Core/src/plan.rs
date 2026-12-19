@@ -65,22 +65,22 @@ pub fn make(root: &Path, items: &[Item], q: &Request) -> Result<Plan> {
     let mut p = Plan { root: root.into(), ..Default::default() };
     let pending = system::local(root, tx::PENDING)?.try_exists()?;
     if q.mode == "recover" || q.mode == "undo" {
-        ensure!(pending == (q.mode == "recover"), "Проверь состояние операции");
+        ensure!(pending == (q.mode == "recover"), crate::Fault("operation",None));
         p.recovery = pending;
         p.undo = !pending;
         tx::restore_plan(&mut p, allowed(items))?;
         return Ok(p);
     }
-    ensure!(!pending, "Сначала восстанови незавершённую операцию");
+    ensure!(!pending, crate::Fault("pending",None));
     ensure!(
         matches!(q.mode.as_str(), "install" | "update" | "repair" | "remove" | "uninstall"),
-        "Неизвестный режим"
+        crate::Fault("mode",None)
     );
     let mut state = inspect::validate(root)?;
     let fresh = !root.join(INFO).exists();
     let full = q.mode == "uninstall";
     let remove = full || q.mode == "remove";
-    ensure!(!remove || !fresh, "Загрузчик отсутствует");
+    ensure!(!remove || !fresh, crate::Fault("no_loader",None));
     let mut ids: BTreeSet<String> = q.ids.iter().cloned().collect();
     if ids.contains("CountryEras") && !remove {
         ids.insert("Countries".into());
@@ -88,7 +88,7 @@ pub fn make(root: &Path, items: &[Item], q: &Request) -> Result<Plan> {
     if remove && !full && ids.contains("Countries") && !ids.contains("CountryEras") {
         ensure!(
             !root.join(r"mods\CountryEras\CountryEras.mgs.dll").exists(),
-            "Сначала выбери CountryEras для удаления"
+            crate::Fault("country_dependency",None)
         );
     }
     for key in [GAME, BACK, INFO, STAMP] {
@@ -98,8 +98,8 @@ pub fn make(root: &Path, items: &[Item], q: &Request) -> Result<Plan> {
     let upgrade = !remove && (fresh || ver(&current) < ver(&items[0].version) || q.mode == "repair");
     let mut patch = None;
     if upgrade {
-        ensure!(ver(&current) <= ver(&items[0].version), "Уже установлена более новая версия загрузчика");
-        note("Проверка игровых методов");
+        ensure!(ver(&current) <= ver(&items[0].version), crate::Fault("newer",None));
+        note("methods");
         let bytes = packages::patch(root, !fresh, items)?;
         if fresh {
             p.put(BACK, read(root, GAME)?.unwrap())?;
@@ -126,7 +126,7 @@ pub fn make(root: &Path, items: &[Item], q: &Request) -> Result<Plan> {
         }
         let v = system::version(&root.join(primary));
         if !remove && installed && ver(&v) > ver(&i.version) {
-            ensure!(!core || !upgrade, "Нельзя понизить версию {}", i.id);
+            ensure!(!core || !upgrade, crate::Fault("downgrade",Some(i.id.to_string())));
             p.keep.push(primary.clone());
             continue;
         }
@@ -143,7 +143,7 @@ pub fn make(root: &Path, items: &[Item], q: &Request) -> Result<Plan> {
                 || (!core && full && tracked.is_none())
                 || key.ends_with(".ini") && !before.is_empty()
             {
-                ensure!(!core, "Изменён файл {key}. Сохрани его и восстанови исходную версию");
+                ensure!(!core, crate::Fault("custom_file",Some(key.to_string())));
                 if !before.is_empty() {
                     p.keep.push(key.clone())
                 }

@@ -34,7 +34,7 @@ try{
     $alpha=@($mods|Where-Object {$_.item.channel -eq 'alpha'})
     Assert-True ($alpha.Count -eq 1 -and $alpha[0].item.id -eq 'Competition') 'Competition alpha'
     $ids=@($catalog|Select-Object -Skip 3|ForEach-Object id)
-    Assert-True ((Invoke-Core inspect).games[0].error -eq '') 'Unicode game path'
+    Assert-True ((Invoke-Core inspect).games[0].error -eq $null) 'Unicode game path'
     Set-Content "$dir/steam_appid.txt" '1234'
     Invoke-Core preview -Fail
     Set-Content "$dir/steam_appid.txt" '1342330'

@@ -44,7 +44,7 @@ try{
     try{
         $answer=Invoke-Step preview
         Require-Rejection $answer 'game process name'
-        if($answer.error -notmatch 'Закрой игру'){throw 'Process detection failed'}
+        if($answer.error.code -ne 'game_running'){throw 'Process detection failed'}
     }finally{
         $fake.StandardInput.Close()
         $fake.WaitForExit()

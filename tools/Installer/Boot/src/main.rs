@@ -13,7 +13,7 @@ const INDEX: &str = include_str!(env!("MTSX_INDEX"));
 fn plain(p: &Path) -> Result<()> {
     ensure!(
         fs::symlink_metadata(p)?.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT == 0,
-        "Ссылка в каталоге установщика"
+        "link"
     );
     Ok(())
 }
@@ -34,7 +34,7 @@ fn verify(dir: &Path) -> Result<()> {
     plain(dir)?;
     ensure!(
         files(dir)? == INDEX.lines().count(),
-        "В каталоге среды есть посторонние файлы"
+        "unexpected_files"
     );
     let rows = std::sync::Mutex::new(INDEX.lines());
     std::thread::scope(|scope| -> Result<()> {
@@ -45,13 +45,13 @@ fn verify(dir: &Path) -> Result<()> {
                         let Some(line) = rows.lock().unwrap().next() else {
                             break;
                         };
-                        let (hash, path) = line.split_once(' ').context("Нет индекса")?;
+                        let (hash, path) = line.split_once(' ').context("index")?;
                         let mut file = fs::File::open(dir.join(path))?;
                         let mut sha = Sha256::new();
                         std::io::copy(&mut file, &mut sha)?;
                         ensure!(
                             format!("{:X}", sha.finalize()) == hash,
-                            "Файл среды повреждён {path}"
+                            "integrity {path}"
                         );
                     }
                     Ok(())
@@ -60,7 +60,7 @@ fn verify(dir: &Path) -> Result<()> {
             .collect();
         for task in workers {
             task.join()
-                .map_err(|_| anyhow::anyhow!("Проверка среды прервалась"))??;
+                .map_err(|_| anyhow::anyhow!("verify"))??;
         }
         Ok(())
     })
@@ -69,7 +69,7 @@ fn run() -> Result<()> {
     let mut home = std::env::var_os("LOCALAPPDATA")
         .context("LOCALAPPDATA")?
         .into_string()
-        .map_err(|_| anyhow::anyhow!("Профиль Windows"))?;
+        .map_err(|_| anyhow::anyhow!("profile"))?;
     home.push_str(r"\MTSXInstaller");
     let home = Path::new(&home);
     fs::create_dir_all(home)?;
@@ -81,27 +81,27 @@ fn run() -> Result<()> {
         exe.seek(SeekFrom::End(-8))?;
         exe.read_exact(&mut len)?;
         let n = u64::from_le_bytes(len);
-        ensure!(n < 300_000_000, "Неверный размер архива");
+        ensure!(n < 300_000_000, "size");
         exe.seek(SeekFrom::End(-(n as i64) - 8))?;
         let mut data = vec![0u8; n as usize];
         exe.read_exact(&mut data)?;
         ensure!(
             format!("{:X}", Sha256::digest(&data)) == ARCHIVE,
-            "Повреждён архив установщика"
+            "archive"
         );
         let tmp = tempfile::tempdir_in(home)?;
         let mut zip = zip::ZipArchive::new(Cursor::new(data))?;
         let mut total = 0;
         for i in 0..zip.len() {
             let mut entry = zip.by_index(i)?;
-            let path = entry.enclosed_name().context("Недопустимый путь")?;
+            let path = entry.enclosed_name().context("path")?;
             total += entry.size();
             ensure!(
                 total < 550_000_000
                     && entry.is_file()
                     && !entry.is_symlink()
                     && !entry.name().contains(':'),
-                "Неверная запись архива"
+                "entry"
             );
             let target = tmp.path().join(path);
             fs::create_dir_all(target.parent().unwrap())?;
@@ -120,9 +120,10 @@ fn run() -> Result<()> {
         .spawn()?;
     Ok(())
 }
+mod language;
 fn main() {
-    if let Err(e) = run() {
-        let msg:Vec<u16>=format!("Не удалось открыть MTSX Installer.\n{e:#}\nПроверь архив и кэш %LOCALAPPDATA%\\MTSXInstaller.\0").encode_utf16().collect();
+    if run().is_err() {
+        let msg: Vec<u16> = language::startup_error().encode_utf16().chain([0]).collect();
         unsafe {
             MessageBoxW(
                 std::ptr::null_mut(),

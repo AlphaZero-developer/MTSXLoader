@@ -22,9 +22,13 @@ public sealed partial class Shell : Window
     Brush Accent => Ink(Root.ActualTheme == ElementTheme.Light ? "254DA8" : "9DBBFF");
     Brush Success => Ink(Root.ActualTheme == ElementTheme.Light ? "116746" : "66DAA3");
     static StackPanel Row(double gap=8) => new() { Orientation=Orientation.Horizontal, Spacing=gap };
-    static TextBlock Text(string text,double size=14,bool bold=false) => new() {
+    TextBlock Text(string text,double size=14,bool bold=false) {
+        var label=new TextBlock {
         Text=text,FontSize=size,TextWrapping=TextWrapping.Wrap,VerticalAlignment=VerticalAlignment.Center,
         FontWeight=bold?Microsoft.UI.Text.FontWeights.SemiBold:Microsoft.UI.Text.FontWeights.Normal };
+        if(text.StartsWith('@'))Bind(()=>label.Text=Label(text));
+        return label;
+    }
     TextBlock Soft(string text,double size=13)
     {
         var t=Text(text,size); t.Style=(Style)Root.Resources["Muted"]; return t;
@@ -70,9 +74,9 @@ public sealed partial class Shell : Window
             var circle=new Border{Child=badge,Width=30,Height=30,CornerRadius=new(15),
                 Background=new SolidColorBrush(Windows.UI.Color.FromArgb(24,128,157,255))};
             var s=Row(10);s.Children.Add(circle);
-            bool narrow=Root.ActualWidth<900;
-            Theme.Visibility=narrow?Collapsed:Visibility.Visible;
-            if(!narrow)s.Children.Add(Text(titles[i],14,i==page));
+            var compact=Root.ActualWidth<900;
+            var caption=compact&&i==0?L("short_detection"):Label(titles[i]);
+            s.Children.Add(Text(caption,compact?12:14,i==page));
             var cell=new Border{Child=s,Padding=new(9,10,5,10),CornerRadius=new(8),Opacity=i>page?.68:1};
             Steps.Children.Add(cell);
         }
@@ -84,10 +88,13 @@ public sealed partial class Shell : Window
         retint.Clear();
         Numbers.Children.Clear();Numbers.Tag=null;
         Rail(prior);
-        Heading.Text=heading;Intro.Text=intro;
+        translate.Clear();
+        lastReport=null;
+        headingKey=heading;introKey=intro;summaryKey="";
+        Headers();
         Panel.Children.Clear();Tools.Children.Clear();Summary.Text="";
         Scroll.ChangeView(null,0,null,true);
-        Next.Content=action;
+        SetNext(action);
         Next.IsEnabled=false;
         Error.IsOpen=false;
         if(index!=prior)Enter(ContentArea,240,x:Math.Sign(index-prior)*26);
@@ -96,9 +103,10 @@ public sealed partial class Shell : Window
     Expander Details(string title,string body)
     {
         var t=Text(body,13);
-        t.IsTextSelectionEnabled=true;
+        t.IsTextSelectionEnabled=true;SelectionMenu(t);
         var card=new Expander{Header=title,Content=t,HorizontalAlignment=HorizontalAlignment.Stretch,
             HorizontalContentAlignment=HorizontalAlignment.Stretch};
+        if(title.StartsWith('@'))Bind(()=>card.Header=Label(title));
         card.Expanding+=(_,_)=>Enter(t,200,y:-8);
         return card;
     }

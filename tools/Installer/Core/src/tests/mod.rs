@@ -58,7 +58,7 @@ fn transactional() -> Result<()> {
     assert_eq!(fs::read(root.join("a"))?, b"before");
     let mut huge = Plan { root: root.into(), ..Default::default() };
     huge.add("b", "".into(), hash(b""), u64::MAX / 4);
-    assert!(tx::commit(&huge).unwrap_err().to_string().contains("места"));
+    assert!(tx::commit(&huge).unwrap_err().to_string().contains("disk"));
     tx::FAIL.store(usize::MAX, SeqCst);
     assert_eq!(fs::read(root.join("a"))?, b"before");
     assert!(!root.join(tx::PENDING).exists());
@@ -93,4 +93,13 @@ fn interrupt_child() -> Result<()> {
     tx::journal(&p)?;
     fs::write(p.root.join("a"), b"next")?;
     std::process::exit(81)
+}
+
+#[test]
+fn messages_keep_arguments_separate() {
+    let path = r"mods\Игры {0}\例.dll";
+    let err = anyhow::Error::new(crate::Fault("checksum", Some(path.into())));
+    assert_eq!(crate::failure(&err), serde_json::json!({"code":"checksum","args":[path]}));
+    let err = anyhow::Error::new(std::io::Error::from_raw_os_error(5));
+    assert_eq!(crate::failure(&err)["code"], "access");
 }

@@ -2,6 +2,20 @@
 
 [Результаты проверок, замеры и скриншоты](Installer/Results.md)
 
+[English](MTSXInstaller.en.md) · [Снимки интерфейса](Installer/Localization.md)
+
+## Язык
+
+Внизу левой панели над темой выбери **Системный**, **Русский** или **English**.
+Системный режим берёт первый поддерживаемый язык из списка предпочтений Windows.
+Например, для de-DE, ru-KZ, en-GB интерфейс будет русским. Если в списке нет ru или en,
+включается английский. Язык Windows, страна и валютные настройки не меняются.
+
+При смене языка текущий этап, раскрытые карточки, выбранные моды, план и ход операции
+сохраняются. Выбор записывается в %LOCALAPPDATA%\MTSXInstaller\language.txt
+вне каталога распаковки. Для возврата к настройкам Windows выбери «Системный».
+Системные диалоги Windows, включая UAC и выбор файла, используют язык Windows.
+
 ## Для игрока
 
 На Windows 11 x64 закрой игру и запусти один из файлов.
@@ -94,7 +108,7 @@ mscorlib.dll с эксклюзивным доступом, проверяет п
 
 | Поле | Смысл |
 | --- | --- |
-| id, title, version | Идентификатор, описание, файловая версия из трёх чисел |
+| id, title, version | Идентификатор, ключ описания desc.<id>, файловая версия из трёх чисел |
 | files[].key | Относительный путь назначения в игре |
 | files[].hash, size | SHA-256 содержимого и число байтов |
 | files[].archive | SHA-256 ZIP для многокомпонентного пакета |
@@ -121,6 +135,21 @@ LiveMarket включает games.txt и series.txt. Competition включае�
 не входит. Релизные подписи MTSX2 проверяются отдельно ключом из tools/Updater.
 Эти механизмы не удостоверяют издателя самого EXE. У данной сборки нет Authenticode.
 
+## Локализация и протокол
+
+WinUI получает предпочтения из GlobalizationPreferences.Languages. Оболочка загрузки
+до старта WinUI использует GetUserPreferredUILanguages. Встроенные UTF-8 ресурсы
+в UI/Strings/en и UI/Strings/ru содержат по одному ключу на строку. Первое равенство
+отделяет ключ от текста. При отсутствии перевода используется английское значение.
+Для нового языка добавь пару файлов, зарегистрируй их в MTSX.csproj, обнови выбор
+и правило множественного числа в Language.cs, переключатель в Bindings.cs и Boot/src/language.rs.
+
+У служебного протокола новая форма ошибки. Вместо строки error возвращается объект
+с полями code и args, например {"error":{"code":"checksum","args":["Countries"]}}.
+Успешная проверка игры возвращает null в поле error. Значения status и step являются
+кодами. Параметры step находятся в соседнем массиве args. Обновляй оболочку и ядро
+вместе. Формат установленных компонентов игры не менялся.
+
 ## Сборка
 
 Нужны Windows 11 x64, PowerShell 7, .NET SDK 11, Rust stable x86_64-pc-windows-msvc,
@@ -130,6 +159,7 @@ MSVC Build Tools 2022 с Windows SDK и каталог Microsoft.VC143.CRT дл�
 
 ```powershell
 $game = 'D:\SteamLibrary\steamapps\common\Mad Games Tycoon 2'
+./tools/Installer/Tests/Localization.ps1
 ./tools/Installer/Build.ps1 -Game $game
 $stage = Get-Content artifacts/installer-release.path
 cargo test --manifest-path tools/Installer/Core/Cargo.toml --release --locked

@@ -14,12 +14,18 @@ public sealed partial class Shell
         while (await reader.ReadLineAsync() is string line)
         {
             var msg = JsonNode.Parse(line);
-            if (B(msg,"denied")) throw new UnauthorizedAccessException(S(msg,"error"));
-            if (msg["error"] != null) throw new IOException(S(msg,"error"));
+            if (B(msg,"denied")) throw new UnauthorizedAccessException();
+            if (msg["error"] != null) throw new Failure(msg["error"]);
             if (msg["result"] != null) return msg["result"];
             if (page == 2) Report(msg);
+#if AUDIT
+            if(progressCapture is string path&&N(msg,"count")>0){
+                progressCapture=null;
+                await Capture(path,"progress");
+            }
+#endif
         }
-        throw new IOException("Ядро не вернуло результат. Повтори проверку игры.");
+        throw new Failure(new JsonObject{["code"]="no_result"});
     }
 
     async Task<JsonNode> Elevated(string core,string request)
@@ -27,12 +33,12 @@ public sealed partial class Shell
         input=null;
         var dialog=new ContentDialog{
             XamlRoot=Root.XamlRoot,RequestedTheme=Root.RequestedTheme,
-            Title="Нет доступа к каталогу игры",
-            Content="Разрешить Windows один раз запустить установочное ядро с правами администратора?\n"+root,
-            PrimaryButtonText="Продолжить",CloseButtonText="Отмена"
+            Title=L("permission"),
+            Content=L("elevate")+"\n"+root,
+            PrimaryButtonText=L("continue"),CloseButtonText=L("dismiss")
         };
         if(await dialog.ShowAsync()!=ContentDialogResult.Primary||closing)
-            throw new IOException("Операция отменена");
+            throw new Failure(new JsonObject{["code"]="cancelled"});
         string id=Guid.NewGuid().ToString("N");
         using var pipe=new NamedPipeServerStream("MTSX-"+id,PipeDirection.InOut,1,
             PipeTransmissionMode.Byte,PipeOptions.Asynchronous|PipeOptions.CurrentUserOnly);

@@ -20,17 +20,17 @@ public sealed partial class Shell : Window
     async Task Search(string cmd,string path=null)
     {
         game=null;
-        Stage(0,"MTSX Installer","Установка модов для Mad Games Tycoon 2","Продолжить");
+        Stage(0,"MTSX Installer","@intro","@continue");
         var wait=Row(14);
         wait.Children.Add(Finder());
-        wait.Children.Add(Text("Ищем установленную игру…",16));
+        wait.Children.Add(Text("@searching",16));
         Panel.Children.Add(wait);
         var found=await Call(cmd,path);
         Panel.Children.Clear();
         var games=found["games"].AsArray();
         if(games.Count==0)
         {
-            Panel.Children.Add(Card(Text("Игра не найдена. Перетащи сюда папку игры или EXE.",16)));
+            Panel.Children.Add(Card(Text("@not_found",16)));
             SearchTools();
             return;
         }
@@ -38,15 +38,21 @@ public sealed partial class Shell : Window
         {
             var choose=new ComboBox{HorizontalAlignment=HorizontalAlignment.Stretch};
             Dropdown(choose);
+            Bind(()=>Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(choose,L("choose_game")));
             foreach(var g in games)
-                choose.Items.Add($"{S(g,"root")}  •  {S(g,"build")}  •  {S(g,"version")}  •  "+
-                    (S(g,"error")==""?"Совместимо":"Проверь сборку"));
+            {
+                var choice=new ComboBoxItem();
+                Bind(()=>choice.Content=$"{S(g,"root")}  •  {BuildId(g)}  •  {S(g,"version")}  •  "+
+                    L(g["error"]==null?"compatible":"check_build"));
+                choose.Items.Add(choice);
+            }
             choose.SelectedIndex=0;
             choose.SelectionChanged+=async (_,_)=>await Safe(()=>ShowGame(games[choose.SelectedIndex]));
             Tools.Children.Add(choose);
         }
         await ShowGame(games[0]);
     }
+    string BuildId(JsonNode g)=>S(g,"build")==""?L("unknown"):S(g,"build");
     async Task ShowGame(JsonNode g)
     {
         game=g;root=S(g,"root");
@@ -57,38 +63,40 @@ public sealed partial class Shell : Window
         top.Children.Add(icon);
         var title=new StackPanel{Spacing=4};
         title.Children.Add(Text("Mad Games Tycoon 2",20,true));
-        var error=S(g,"error");
-        var status=Text(error==""?"Совместимо с MTSXLoader":"Проверка не пройдена",14,true);
-        status.Foreground=error==""?Success:Accent;
+        var error=g["error"];
+        var status=Text(error==null?"@supported":"@failed",14,true);
+        status.Foreground=error==null?Success:Accent;
         title.Children.Add(status);top.Children.Add(title);
         content.Children.Add(top);
-        var path=Soft(root,14);path.IsTextSelectionEnabled=true;
+        var path=Soft(root,14);path.IsTextSelectionEnabled=true;SelectionMenu(path);
         content.Children.Add(path);
         var grid=new Grid{ColumnSpacing=12};
         var v=S(g,"version");
-        foreach(var pair in new[]{("Steam Build ID",S(g,"build")),("Unity",S(g,"unity")),
-            ("MTSXLoader",v==""?"Нет":v),("Свободно",$"{N(g,"free")/1073741824d:N1} ГБ")})
+        foreach(var pair in new[]{("Steam Build ID",S(g,"build")==""?"@unknown":S(g,"build")),("Unity",S(g,"unity")==""?"@unknown":S(g,"unity")),
+            ("MTSXLoader",v==""?"@none":v),("@free","")})
         {
             var column=new StackPanel{Spacing=4};
-            column.Children.Add(Soft(pair.Item1));column.Children.Add(Text(pair.Item2,14,true));
+            column.Children.Add(Soft(pair.Item1));column.Children.Add(pair.Item1=="@free"?
+                Text(()=>F("gb",N(g,"free")/1073741824d),14,true):Text(pair.Item2,14,true));
             Grid.SetColumn(column,grid.ColumnDefinitions.Count);
             grid.ColumnDefinitions.Add(new ColumnDefinition());
             grid.Children.Add(column);
         }
         content.Children.Add(grid);
         var links=Row();
-        links.Children.Add(ActionButton("Изменить папку",()=>Pick(false),"\uE8B7"));
-        links.Children.Add(ActionButton("Повторить поиск",()=>Search("find"),"\uE72C"));
-        links.Children.Add(ActionButton("Открыть",async ()=>{
-            await Launcher.LaunchFolderPathAsync(root); Next.IsEnabled=error==""; },"\uE8A7"));
+        links.Children.Add(ActionButton("@change_folder",()=>Pick(false),"\uE8B7"));
+        links.Children.Add(ActionButton("@retry",()=>Search("find"),"\uE72C"));
+        links.Children.Add(ActionButton("@open",async ()=>{
+            await Launcher.LaunchFolderPathAsync(root); Next.IsEnabled=error==null; },"\uE8A7"));
         var menu=new MenuFlyout();
-        var exe=new MenuFlyoutItem{Text="Выбрать EXE"};
+        var exe=new MenuFlyoutItem();Bind(()=>exe.Text=L("choose_exe"));
         exe.Click+=async (_,_)=>await Safe(()=>Pick(true));
-        var deep=new MenuFlyoutItem{Text="Глубокий поиск"};
+        var deep=new MenuFlyoutItem();Bind(()=>deep.Text=L("deep"));
         deep.Click+=async (_,_)=>await Safe(()=>Search("deep"));
         menu.Items.Add(exe);menu.Items.Add(deep);
         var more=new Button{Content=Icon("\uE712"),Flyout=menu};
         Wire(more);
+        Bind(()=>ToolTipService.SetToolTip(more,L("more")));
         links.Children.Add(more);
         menu.Opened+=(_,_)=>{
             Enter(exe,175,y:-8);
@@ -98,33 +106,33 @@ public sealed partial class Shell : Window
         var card=Card(content);
         card.Loaded+=(_,_)=>{Enter(card,215,y:7);Zoom(card,.975f,1,215);};
         retint.Clear();
-        retint.Add(()=>status.Foreground=error==""?Success:Accent);
+        retint.Add(()=>status.Foreground=error==null?Success:Accent);
         Panel.Children.Add(card);
         bool installed=B(g,"installed");
         if(B(g,"pending"))
         {
-            Panel.Children.Add(Text("Установка была прервана. Можно вернуть предыдущие файлы."));
-            Panel.Children.Add(ActionButton("Завершить восстановление",()=>Choose("recover")));
+            Panel.Children.Add(Text("@recovery_hint"));
+            Panel.Children.Add(ActionButton("@recover",()=>Choose("recover")));
         }
-        else if(error=="")
+        else if(error==null)
         {
             if(installed)
             {
-                var heading=Soft("ОБСЛУЖИВАНИЕ",12);
+                var heading=Soft("@maintenance",12);
                 heading.Margin=new(0,14,0,2);
                 Panel.Children.Add(heading);
                 var bar=Row();
-                bar.Children.Add(ActionButton("Обновить",()=>Choose("update"),"\uE895"));
-                bar.Children.Add(ActionButton("Восстановить",()=>Choose("repair"),"\uE90F"));
-                bar.Children.Add(ActionButton("Удалить",()=>Choose("remove"),"\uE74D"));
+                bar.Children.Add(ActionButton("@update",()=>Choose("update"),"\uE895"));
+                bar.Children.Add(ActionButton("@repair",()=>Choose("repair"),"\uE90F"));
+                bar.Children.Add(ActionButton("@remove",()=>Choose("remove"),"\uE74D"));
                 Panel.Children.Add(bar);
             }
-            if(B(g,"undo"))Panel.Children.Add(ActionButton("Откатить последнюю операцию",()=>Choose("undo"),"\uE7A7"));
-            Next.Content=installed?"Изменить компоненты":"Продолжить";
+            if(B(g,"undo"))Panel.Children.Add(ActionButton("@undo_last",()=>Choose("undo"),"\uE7A7"));
+            SetNext(installed?"@modify":"@continue");
             Next.IsEnabled=true;
         }
-        else {Error.Message=error;Error.IsOpen=true;Shake();}
-        if(!installed)Panel.Children.Add(Soft("Можно перетащить в окно папку или EXE игры."));
+        else ShowError(()=>Message(g["error"]));
+        if(!installed)Panel.Children.Add(Soft("@drop"));
         try{
             var file=await StorageFile.GetFileFromPathAsync(Path.Combine(root,"Mad Games Tycoon 2.exe"));
             using var thumb=await file.GetThumbnailAsync(Windows.Storage.FileProperties.ThumbnailMode.SingleItem,128);
@@ -135,11 +143,11 @@ public sealed partial class Shell : Window
     void SearchTools(bool found=false)
     {
         var row=Row();
-        if(!found)row.Children.Add(ActionButton("Выбрать папку",()=>Pick(false)));
-        row.Children.Add(ActionButton("Выбрать EXE",()=>Pick(true)));
-        row.Children.Add(ActionButton("Повторить поиск",()=>Search("find"),"\uE72C"));
+        if(!found)row.Children.Add(ActionButton("@choose_folder",()=>Pick(false)));
+        row.Children.Add(ActionButton("@choose_exe",()=>Pick(true)));
+        row.Children.Add(ActionButton("@retry",()=>Search("find"),"\uE72C"));
         Panel.Children.Add(row);
-        Panel.Children.Add(ActionButton("Глубокий поиск",()=>Search("deep"),"\uE721"));
+        Panel.Children.Add(ActionButton("@deep",()=>Search("deep"),"\uE721"));
     }
     async Task Pick(bool file)
     {
@@ -155,7 +163,7 @@ public sealed partial class Shell : Window
             pick.FileTypeFilter.Add("*");selected=await pick.PickSingleFolderAsync();
         }
         if(selected!=null)await Search("inspect",selected.Path);
-        else Next.IsEnabled=game!=null&&S(game,"error")==""&&!B(game,"pending");
+        else Next.IsEnabled=game!=null&&game["error"]==null&&!B(game,"pending");
     }
     void Over(object sender,DragEventArgs e)
     {

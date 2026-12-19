@@ -9,7 +9,7 @@ pub fn connect() -> Result<()> {
     use std::os::windows::{fs::OpenOptionsExt, io::AsRawHandle};
     use windows_sys::Win32::System::Console::*;
     let Some(id) = std::env::args().nth(1) else { return Ok(()) };
-    ensure!(id.len() == 32 && id.bytes().all(|b| b.is_ascii_hexdigit()), "Неверный канал");
+    ensure!(id.len() == 32 && id.bytes().all(|b| b.is_ascii_hexdigit()), crate::Fault("pipe_id",None));
     let pipe = fs::OpenOptions::new()
         .read(true)
         .write(true)
@@ -19,7 +19,7 @@ pub fn connect() -> Result<()> {
         ensure!(
             SetStdHandle(STD_INPUT_HANDLE, pipe.as_raw_handle()) != 0
                 && SetStdHandle(STD_OUTPUT_HANDLE, pipe.as_raw_handle()) != 0,
-            "Ошибка канала"
+            crate::Fault("pipe_failed",None)
         );
     }
     std::mem::forget(pipe);
@@ -62,7 +62,7 @@ pub fn version(p: &Path) -> String {
 pub fn idle() -> Result<()> {
     unsafe {
         let h = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-        ensure!(h != INVALID_HANDLE_VALUE, "Не удалось проверить процессы");
+        ensure!(h != INVALID_HANDLE_VALUE, crate::Fault("process_check",None));
         let mut entry: PROCESSENTRY32W = std::mem::zeroed();
         entry.dwSize = std::mem::size_of_val(&entry) as _;
         let mut ok = Process32FirstW(h, &mut entry);
@@ -79,7 +79,7 @@ pub fn idle() -> Result<()> {
             ok = Process32NextW(h, &mut entry);
         }
         CloseHandle(h);
-        ensure!(!busy, "Закрой игру и дождись завершения обновлений");
+        ensure!(!busy, crate::Fault("game_running",None));
     }
     Ok(())
 }
@@ -91,13 +91,13 @@ pub fn local(base: &Path, key: &str) -> Result<PathBuf> {
     for part in key.split('\\') {
         ensure!(
             !part.is_empty() && !part.ends_with(['.', ' ']) && !part.contains(['/', ':', '\0']),
-            "Недопустимый путь {key}"
+            crate::Fault("path",Some(key.to_string()))
         );
         p.push(part);
         match fs::symlink_metadata(&p) {
             Ok(m) => ensure!(
                 m.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT == 0,
-                "Обнаружена ссылка {key}"
+                crate::Fault("link",Some(key.to_string()))
             ),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => (),
             Err(e) => return Err(e.into()),
@@ -112,7 +112,7 @@ pub fn lock(root: &Path) -> Result<fs::File> {
         .read(true)
         .share_mode(0)
         .open(p)
-        .context("Файлы игры заняты. Закрой игру и другие установщики")?)
+        .context(crate::Fault("locked",None))?)
 }
 pub fn drives() -> Vec<PathBuf> {
     let mask = unsafe { GetLogicalDrives() };

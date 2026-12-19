@@ -27,11 +27,11 @@ public sealed partial class Shell : Window
         mode=value;
         ids.Clear();
         if(value is "undo" or "uninstall" or "recover"){await Preview();return;}
-        Summary.Text="Проверяем компоненты и подписи…";
+        SetSummary("@checking");
         items=(await Call("list")).AsArray();
         foreach(var n in items.Skip(3))
         {
-            if(value=="update"&&S(n,"status")=="Доступно обновление"||
+            if(value=="update"&&S(n,"status")=="upgrade_available"||
                value=="repair"&&B(n,"owned")||
                value=="install"&&!B(game,"installed")&&S(n["item"],"id") is "AutoAddons" or "Countries" or "CountryEras")
                 ids.Add(S(n["item"],"id"));
@@ -43,18 +43,18 @@ public sealed partial class Shell : Window
     void Components()
     {
         bool remove=mode=="remove";
-        var header=mode switch{"remove"=>"Удаление компонентов","repair"=>"Восстановление",
-            "update"=>"Обновление компонентов",_=>"Компоненты"};
-        Stage(1,header,remove?"Отметь моды, которые нужно удалить.":"Снятие галочки оставляет установленный мод на месте.",
-            "Проверить план");
+        var header=mode switch{"remove"=>"@removing","repair"=>"@repair_heading",
+            "update"=>"@updating",_=>"@components"};
+        Stage(1,header,remove?"@remove_hint":"@keep_hint",
+            "@review");
         boxes.Clear();
         states.Clear();
         var actions=Row();
-        if(remove) actions.Children.Add(ActionButton("Удалить весь загрузчик",()=>Choose("uninstall")));
-        else foreach(var name in new[]{"Минимум","Рекомендуемые","Все совместимые","Свой набор"})
+        if(remove) actions.Children.Add(ActionButton("@uninstall_all",()=>Choose("uninstall")));
+        else foreach(var name in new[]{"@minimal","@recommended","@all","@custom"})
         {
             actions.Children.Add(ActionButton(name,()=>{
-                if(name=="Свой набор")
+                if(name=="@custom")
                 {
                     ids.Clear();
                     ids.UnionWith(manual);
@@ -63,7 +63,7 @@ public sealed partial class Shell : Window
                 {
                     ids.Clear();
                     foreach(var (key,box) in boxes)
-                        if(box.IsEnabled&&(name=="Все совместимые"||name=="Рекомендуемые"&&
+                        if(box.IsEnabled&&(name=="@all"||name=="@recommended"&&
                             key is "Countries" or "CountryEras" or "AutoAddons"))ids.Add(key);
                 }
                 UpdateTotals();return Task.CompletedTask;
@@ -79,10 +79,10 @@ public sealed partial class Shell : Window
             bool core=index<3;
             if(remove&&(core||!B(n,"installed")))continue;
             if(index==0||index==3)
-                Panel.Children.Add(Soft(core?"ОСНОВНЫЕ КОМПОНЕНТЫ":"МОДЫ",12));
+                Panel.Children.Add(Soft(core?"@core":"@mods",12));
             var check=new CheckBox{IsChecked=core||ids.Contains(id),MinWidth=32,Width=32,
                 VerticalAlignment=VerticalAlignment.Center,IsEnabled=!core&&
-                    (S(n,"status")!="Изменён пользователем"||B(n,"owned")&&(remove||mode=="repair"))};
+                    (S(n,"status")!="modified"||B(n,"owned")&&(remove||mode=="repair"))};
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(check,id);
             if(!core)boxes.Add(id,check);
             var info=new StackPanel{Spacing=2};
@@ -90,24 +90,25 @@ public sealed partial class Shell : Window
             label.Children.Add(Text(id,15,true));label.Children.Add(Soft(S(item,"version")));
             bool alpha=S(item,"channel")=="alpha";
             if(alpha){
-                var tag=Text("Альфа",12,true);
+                var tag=Text("@alpha",12,true);
                 void ColorTag()=>tag.Foreground=Ink(Root.ActualTheme==ElementTheme.Light?"794300":"FFD28C");
                 ColorTag();retint.Add(ColorTag);
                 label.Children.Add(new Border{Child=tag,CornerRadius=new(5),Padding=new(6,1,6,1),
                     Background=new SolidColorBrush(Windows.UI.Color.FromArgb(36,226,154,49))});
             }
             info.Children.Add(label);
-            info.Children.Add(Soft(S(item,"title")));
+            info.Children.Add(Soft("@"+S(item,"title")));
             var right=new StackPanel{Spacing=2,VerticalAlignment=VerticalAlignment.Center};
-            var status=Soft(S(n,"status"),12);
+            var status=Soft("@"+S(n,"status"),12);
             states[id]=status;
-            if(B(n,"installed")&&S(n,"status")=="Актуальная версия")status.Foreground=Success;
-            right.Children.Add(status);right.Children.Add(Soft(Size(N(n,"size")),12));
+            if(B(n,"installed")&&S(n,"status")=="current")status.Foreground=Success;
+            right.Children.Add(status);var amount=Soft("",12);
+            Bind(()=>amount.Text=Size(N(n,"size")));right.Children.Add(amount);
             var grid=new Grid{ColumnSpacing=9};
             var icon=Icon(glyphs[index%glyphs.Length],18);icon.Foreground=Accent;
             retint.Add(()=>{
                 icon.Foreground=Accent;
-                if(S(n,"status")=="Актуальная версия")status.Foreground=Success;
+                if(S(n,"status")=="current")status.Foreground=Success;
             });
             foreach(var element in new FrameworkElement[]{Box(check),icon,info,right})
             {
@@ -116,11 +117,11 @@ public sealed partial class Shell : Window
                 Grid.SetColumn(element,col);grid.Children.Add(element);
             }
             var detail=string.Join("\n",item["files"].AsArray().Select(f=>S(f,"key")));
-            if(alpha)detail="Альфа-версия. Баланс и механики ещё могут измениться.\n"+detail;
-            if(S(n,"current")!="")detail="Установлено "+S(n,"current")+"\n"+detail;
-            if(id=="CountryEras")detail+="\nДля дополнительных стран выбирается Countries.";
-            if(id=="MarketEvents")detail+="\nИспользует встроенный модуль экономики MTSXLoader.";
-            var exp=Details("",detail);
+            var exp=Details(null,()=>
+                (S(n,"current")==""?"":L("version")+" "+S(n,"current")+"\n")+
+                (alpha?L("alpha_hint")+"\n":"")+detail+
+                (id=="CountryEras"?"\n"+L("country_hint"):"")+
+                (id=="MarketEvents"?"\n"+L("market_hint"):""));
             exp.Header=grid;
             exp.SizeChanged+=(_,e)=>{
                 if(exp.IsExpanded&&e.NewSize.Height>e.PreviousSize.Height&&e.PreviousSize.Height>0)
@@ -151,16 +152,16 @@ public sealed partial class Shell : Window
             var countries=items.First(n=>S(n["item"],"id")=="Countries");
             var item=items.First(n=>S(n["item"],"id")=="CountryEras");
             eras.Text=!B(countries,"installed")&&!ids.Contains("Countries")?
-                "Требуется зависимость":S(item,"status");
+                L("dependency"):L(S(item,"status"));
         }
         var selected=items.Where((n,i)=>i<3?!remove:ids.Contains(S(n["item"],"id"))).ToList();
-        var changed=selected.Where(n=>S(n,"status")!="Актуальная версия").ToList();
-        Roll(Numbers,$"Выбрано {selected.Count} из {(remove?boxes.Count:items.Count)}"+
-            (remove?"":$"    •    Загрузка {Size(changed.Sum(n=>N(n,"download")))}"+
-            $"    •    Файлы {Size(changed.Sum(n=>N(n,"size")))}"));
+        var changed=selected.Where(n=>S(n,"status")!="current").ToList();
+        Roll(Numbers,F("selected",selected.Count,remove?boxes.Count:items.Count)+
+            (remove?"":"    •    "+L("download")+" "+Size(changed.Sum(n=>N(n,"download")))+
+            "    •    "+L("files")+" "+Size(changed.Sum(n=>N(n,"size")))));
         if(Numbers.Children.Count>1)Numbers.Children.RemoveAt(1);
         if(!remove&&ids.Contains("CountryEras"))
-            Numbers.Children.Add(Soft("CountryEras использует Countries для дополнительных стран."));
+            Numbers.Children.Add(Soft(L("countries_hint")));
         Next.IsEnabled=!remove||ids.Count>0;
     }
 }

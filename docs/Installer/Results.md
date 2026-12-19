@@ -9,6 +9,8 @@
 Повторно проверены окно WinUI, раскрытие карточки Competition, установка и отмена.
 Остальные замеры и сетевые сценарии ниже относятся к предыдущей сборке.
 
+[Актуальные проверки локализации и замеры](Localization.md)
+
 ## Окно и память
 
 Таблица относится к исходной сборке до добавления анимаций.
@@ -75,7 +77,7 @@ opt-level=s, без LTO, codegen-units=8. У opt-level=3, thin LTO, codegen-unit
 · [Светлая тема](light.png) · [Удаление](remove.png) · [Узкое окно](narrow.png)
 
 WinUI RenderTargetBitmap для [100%](components-100.png), [125%](components-125.png),
-[150%](components-150.png), [175%](components-175.png) и [200%](components-200.png)
+[150%](components-150.png), и [200%](components-200.png)
 сохраняет визуальное дерево с заданным разрешением. Фактический системный DPI
 монитора при этом не переключался.
 

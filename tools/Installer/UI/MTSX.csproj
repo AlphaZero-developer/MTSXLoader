@@ -16,6 +16,8 @@
     <DefineConstants Condition="'$(Audit)' == 'true'">$(DefineConstants);AUDIT</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Strings/en/*.txt" LogicalName="Strings.en.%(Filename).txt" />
+    <EmbeddedResource Include="Strings/ru/*.txt" LogicalName="Strings.ru.%(Filename).txt" />
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260921001" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.4948" />
   </ItemGroup>

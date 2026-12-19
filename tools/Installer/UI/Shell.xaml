@@ -53,17 +53,17 @@
              Background="#267195F5" CornerRadius="8"/>
      <StackPanel x:Name="Steps" Spacing="6"/>
     </Grid>
-    <ComboBox Grid.Row="2" x:Name="Theme" SelectionChanged="SwitchTheme" SelectedIndex="0"
-              HorizontalAlignment="Stretch" AutomationProperties.Name="Тема оформления">
-     <x:String>Тёмная тема</x:String><x:String>Светлая тема</x:String><x:String>Как в системе</x:String>
-    </ComboBox>
+    <StackPanel Grid.Row="2" Spacing="8">
+     <ComboBox x:Name="Locale" HorizontalAlignment="Stretch"/>
+     <ComboBox x:Name="Theme" SelectionChanged="SwitchTheme" HorizontalAlignment="Stretch"/>
+    </StackPanel>
    </Grid>
    <Border Grid.Column="1" Background="{ThemeResource Pane}" CornerRadius="14,0,0,14">
     <Grid x:Name="ContentArea" Margin="30,23,30,18" RowDefinitions="Auto,Auto,*,Auto">
      <StackPanel Spacing="5" Margin="0,0,0,18">
       <TextBlock x:Name="Heading" Text="MTSX Installer" FontFamily="Segoe UI Variable Display"
                  FontWeight="SemiBold" FontSize="28" TextWrapping="Wrap"/>
-      <TextBlock x:Name="Intro" Style="{StaticResource Muted}" Text="Установка модов для Mad Games Tycoon 2"/>
+      <TextBlock x:Name="Intro" Style="{StaticResource Muted}"/>
      </StackPanel>
      <StackPanel Grid.Row="1" x:Name="Tools" Spacing="8" Margin="0,0,0,8"/>
      <ScrollViewer Grid.Row="2" x:Name="Scroll" HorizontalScrollBarVisibility="Disabled">
@@ -84,8 +84,8 @@
     <TextBlock Text="v1.0.0" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
     <HyperlinkButton Content="GitHub  ↗" NavigateUri="https://github.com/AlphaZero-developer/MTSXLoader"/>
    </StackPanel>
-   <Button x:Name="Back" Grid.Column="2" Content="Назад" MinWidth="100" Click="Previous"/>
-   <Button x:Name="Next" Grid.Column="3" Content="Продолжить" MinWidth="154" IsEnabled="False"
+   <Button x:Name="Back" Grid.Column="2" MinWidth="100" Click="Previous"/>
+   <Button x:Name="Next" Grid.Column="3" MinWidth="154" IsEnabled="False"
            Background="#92B3FF" Foreground="#101729"
            Style="{StaticResource AccentButtonStyle}" Click="Forward"/>
   </Grid>

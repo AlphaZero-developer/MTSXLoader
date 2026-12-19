@@ -8,18 +8,18 @@ pub const LAST: &str = ".mtsx-last.zip";
 pub const PENDING: &str = ".mtsx-pending.zip";
 fn write(root: &Path, c: &Change, bytes: Option<&Vec<u8>>) -> Result<()> {
     let path = local(root, &c.key)?;
-    ensure!(digest(root, &c.key)? == c.before, "Файл изменился {}", c.key);
+    ensure!(digest(root, &c.key)? == c.before, crate::Fault("changed",Some(c.key.to_string())));
     if c.after.is_empty() {
         fs::remove_file(path)?;
     } else {
-        let b = bytes.context("Нет данных")?;
-        ensure!(hash(b) == c.after, "Не совпадает SHA-256 {}", c.key);
+        let b = bytes.context(crate::Fault("missing_data",None))?;
+        ensure!(hash(b) == c.after, crate::Fault("checksum",Some(c.key.to_string())));
         let dir = path.parent().unwrap();
         fs::create_dir_all(dir)?;
         let mut tmp = tempfile::NamedTempFile::new_in(dir)?;
         tmp.write_all(b)?;
         tmp.as_file().sync_all()?;
-        ensure!(digest(root, &c.key)? == c.before, "Конфликт {}", c.key);
+        ensure!(digest(root, &c.key)? == c.before, crate::Fault("file_conflict",Some(c.key.to_string())));
         if c.before.is_empty() {
             tmp.persist_noclobber(path)?;
         } else {
@@ -38,8 +38,8 @@ pub(crate) fn journal(p: &Plan) -> Result<()> {
         for (i, c) in p.changes.iter().enumerate() {
             check()?;
             if !c.before.is_empty() {
-                let data = read(&p.root, &c.key)?.context("Файл исчез")?;
-                ensure!(hash(&data) == c.before, "Файл изменился {}", c.key);
+                let data = read(&p.root, &c.key)?.context(crate::Fault("vanished",None))?;
+                ensure!(hash(&data) == c.before, crate::Fault("changed",Some(c.key.to_string())));
                 z.start_file(i.to_string(), opt)?;
                 z.write_all(&data)?;
             }
@@ -62,23 +62,23 @@ pub fn restore_plan(p: &mut Plan, mut allowed: BTreeSet<String>) -> Result<()> {
     let changes = records(&mut zip)?;
     let mut total = 0;
     for (i, c) in changes.iter().enumerate().rev() {
-        ensure!(allowed.remove(&c.key), "Недопустимый путь в журнале");
+        ensure!(allowed.remove(&c.key), crate::Fault("log_path",None));
         let now = digest(&p.root, &c.key)?;
         if p.recovery && now == c.before {
             continue;
         }
-        ensure!(now == c.after, "После установки изменён файл {}", c.key);
+        ensure!(now == c.after, crate::Fault("edited",Some(c.key.to_string())));
         if c.before.is_empty() {
             p.add(&c.key, now, String::new(), 0);
         } else {
             let mut data = Vec::new();
             let entry = zip.by_name(&i.to_string())?;
             total += entry.size();
-            ensure!(total <= 128 * 1024 * 1024, "Недопустимый размер копии");
+            ensure!(total <= 128 * 1024 * 1024, crate::Fault("backup_size",None));
             entry.take(128 * 1024 * 1024).read_to_end(&mut data)?;
-            ensure!(hash(&data) == c.before, "Повреждена копия {}", c.key);
+            ensure!(hash(&data) == c.before, crate::Fault("backup_file",Some(c.key.to_string())));
             if c.key == BACK {
-                ensure!(c.before == KNOWN, "Неизвестная исходная сборка");
+                ensure!(c.before == KNOWN, crate::Fault("unknown_base",None));
             }
             p.put(&c.key, data)?;
         }
@@ -91,8 +91,8 @@ fn execute(p: &Plan, can_cancel: bool) -> Result<()> {
             check()?;
         }
         system::idle()?;
-        write(&p.root, c, p.data.get(&c.key)).with_context(|| format!("Ошибка записи {}", c.key))?;
-        emit(json!({"step":format!("Применено • {}",c.key),"done":i+1,"count":p.changes.len()}));
+        write(&p.root, c, p.data.get(&c.key)).with_context(|| crate::Fault("write_failed",Some(c.key.to_string())))?;
+        emit(json!({"step":"applied","args":[c.key],"done":i+1,"count":p.changes.len()}));
         #[cfg(test)]
         if can_cancel && FAIL.load(SeqCst) == 999 {
             STOP.store(true, SeqCst);
@@ -102,9 +102,9 @@ fn execute(p: &Plan, can_cancel: bool) -> Result<()> {
             anyhow::bail!("test interrupt")
         }
     }
-    note("Проверка результата");
+    note("verifying");
     p.changes.par_iter().try_for_each(|c| -> Result<()> {
-        ensure!(digest(&p.root, &c.key)? == c.after, "Ошибка проверки {}", c.key);
+        ensure!(digest(&p.root, &c.key)? == c.after, crate::Fault("verify_failed",Some(c.key.to_string())));
         Ok(())
     })?;
     if can_cancel {
@@ -127,28 +127,28 @@ pub fn commit(p: &Plan) -> Result<()> {
         fs::remove_file(pending)?;
         return Ok(());
     }
-    ensure!(system::free(&p.root) >= p.summary()["required"].as_u64().unwrap(), "Недостаточно места");
+    ensure!(system::free(&p.root) >= p.summary()["required"].as_u64().unwrap(), crate::Fault("disk",None));
     if last.try_exists()? {
         records(&mut ZipArchive::new(fs::File::open(&last)?)?)
-            .context("Сохрани прежний журнал перед установкой")?;
+            .context(crate::Fault("old_log",None))?;
     }
     for (k, v) in &p.watched {
-        ensure!(digest(&p.root, k)? == *v, "Файл изменился {k}");
+        ensure!(digest(&p.root, k)? == *v, crate::Fault("changed",Some(k.to_string())));
     }
-    note("Создание резервной копии");
+    note("backing_up");
     journal(p)?;
     let result = execute(p, true).and_then(|_| {
         fs::rename(&pending, &last)?;
         Ok(())
     });
     if let Err(e) = result {
-        note("Откат изменений");
+        note("rolling_back");
         let mut restore = Plan { root: p.root.clone(), recovery: true, ..Default::default() };
         restore_plan(&mut restore, p.changes.iter().map(|c| c.key.clone()).collect())?;
-        execute(&restore, false).context("Заверши восстановление при следующем запуске")?;
+        execute(&restore, false).context(crate::Fault("resume",None))?;
         fs::remove_file(pending)?;
         return Err(e);
     }
-    note("Проверка завершена");
+    note("verified_all");
     Ok(())
 }

@@ -23,16 +23,16 @@ public sealed partial class Shell : Window
     JsonNode game;
     JsonArray items;
     StreamWriter input;
-    readonly List<string> journal = new();
+    readonly List<JsonNode> journal = new();
     readonly HashSet<string> ids = new();
     static string S(JsonNode n, string key) => n?[key]?.ToString() ?? "";
     static bool B(JsonNode n, string key) => n?[key]?.GetValue<bool>() == true;
     static long N(JsonNode n, string key) => n?[key]?.GetValue<long>() ?? 0;
-    static string Size(long n) => n >= 1048576 ? $"{n / 1048576d:N1} МБ" : $"{n / 1024d:N0} КБ";
-    static string[] titles = ["Обнаружение игры", "Компоненты", "Установка", "Завершение"];
+    static string[] titles = ["@detection", "@components", "@installation", "@finish"];
     public Shell()
     {
         InitializeComponent();
+        InitLanguage();
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(TitleBar);
         var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
@@ -53,7 +53,8 @@ public sealed partial class Shell : Window
             Cancel();
         };
         Root.SizeChanged += (_,_) => {
-            Body.ColumnDefinitions[0].Width = new(Root.ActualWidth<900 ? 78 : 230);
+            Body.ColumnDefinitions[0].Width = new(Root.ActualWidth<900 ? 180 : 230);
+            ContentArea.Margin=new(Root.ActualWidth<900?12:30,23,Root.ActualWidth<900?12:30,18);
             if (ready) Rail();
         };
         Root.Loaded += async (_,_) => {
@@ -72,6 +73,7 @@ public sealed partial class Shell : Window
     static extern uint GetDpiForWindow(IntPtr window);
     async void SwitchTheme(object sender, SelectionChangedEventArgs args)
     {
+        if(switching)return;
         var theme = ((ComboBox)sender).SelectedIndex switch {
             0 => ElementTheme.Dark, 1 => ElementTheme.Light, _ => ElementTheme.Default };
         if(ready)await Blend(theme);
@@ -81,7 +83,7 @@ public sealed partial class Shell : Window
     {
         if (busy) return;
         busy = true;
-        Back.Content = "Отменить";
+        SetBack("@cancel");
         Back.IsEnabled = true;
         Next.IsEnabled = false;
         Error.IsOpen = false;
@@ -92,17 +94,20 @@ public sealed partial class Shell : Window
             if(Environment.GetEnvironmentVariable("MTSX_CAPTURE") is string dir)
                 File.WriteAllText(Path.Combine(dir,"error.txt"),ex.ToString());
 #endif
-            Error.Message = ex.Message;
-            Error.IsOpen = true;
-            Shake();
+            ShowError(()=>ex switch {
+                Failure f=>Message(f.DataNode),
+                UnauthorizedAccessException=>L("access"),
+                System.ComponentModel.Win32Exception w when w.NativeErrorCode==1223=>L("cancelled"),
+                System.ComponentModel.Win32Exception w=>F("windows",w.NativeErrorCode),
+                _=>L("internal")});
             Next.IsEnabled = false;
             if (page == 0) { Tools.Children.Clear(); Panel.Children.Clear(); SearchTools(); }
-            if (page == 2) Next.Content = "Применить";
+            if (page == 2) SetNext("@apply");
         }
         finally
         {
             busy = false;
-            Back.Content = page == 0 || page == 3 ? "Закрыть" : "Назад";
+            SetBack(page == 0 || page == 3 ? "@close" : "@back");
             Back.IsEnabled = true;
             if (closing) Close();
         }

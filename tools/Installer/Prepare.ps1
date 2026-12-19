@@ -38,22 +38,22 @@ function Add-Component($id,$title,$path,$key,$extra=@()){
     $channel=if($id -eq 'Competition'){'alpha'}else{'stable'}
     $script:catalog+=@{id=$id;title=$title;version=$v.ToString(3);files=$items;channel=$channel}
 }
-Add-Component MTSXLoader 'Загрузчик и меню управления модами' "$Stage/Bridge/Mgs.Player.dll" "$managed\Mgs.Player.dll"
-Add-Component Mgs.ModApi 'Общий интерфейс для модов' "$Stage/Bridge/Mgs.ModApi.dll" "$managed\Mgs.ModApi.dll"
-Add-Component MTSXUpdater 'Проверка подписанных обновлений' "tools/Updater/$bin/MTSX.Update.exe" 'MgsNative\MTSX.Update.exe'
+Add-Component MTSXLoader 'desc.MTSXLoader' "$Stage/Bridge/Mgs.Player.dll" "$managed\Mgs.Player.dll"
+Add-Component Mgs.ModApi 'desc.Mgs.ModApi' "$Stage/Bridge/Mgs.ModApi.dll" "$managed\Mgs.ModApi.dll"
+Add-Component MTSXUpdater 'desc.MTSXUpdater' "tools/Updater/$bin/MTSX.Update.exe" 'MgsNative\MTSX.Update.exe'
 $mods=[ordered]@{
- AutoAddons='Автоматическая очередь дополнений'
- Countries='Дополнительные страны и флаги'
- CountryEras='Исторические изменения стран'
- MarketEvents='Кризисы и изменения спроса на игры'
- BetterSpeed='Дополнительные скорости игры'
- Currencies='Отображение сумм в разных валютах'
- MoreLogo='Сто новых логотипов студий'
- EnginePort='Перенос игровых движков'
- PerkFilter='Фильтры навыков при найме'
- LiveMarket='Реальные игры и серии на рынке'
- Competition='Конкуренция за спрос и аналитика продаж'
- MoreEvents='50 событий в одиночной кампании'
+ AutoAddons='desc.AutoAddons'
+ Countries='desc.Countries'
+ CountryEras='desc.CountryEras'
+ MarketEvents='desc.MarketEvents'
+ BetterSpeed='desc.BetterSpeed'
+ Currencies='desc.Currencies'
+ MoreLogo='desc.MoreLogo'
+ EnginePort='desc.EnginePort'
+ PerkFilter='desc.PerkFilter'
+ LiveMarket='desc.LiveMarket'
+ Competition='desc.Competition'
+ MoreEvents='desc.MoreEvents'
 }
 foreach($id in $mods.Keys){
     $folder=switch($id){AutoAddons{'src/Runtime/Player/Addons'} Countries{'src/Runtime/Player/Countries'} default{"examples/$id"}}

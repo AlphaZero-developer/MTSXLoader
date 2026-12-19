@@ -4,11 +4,11 @@ fn client() -> ureq::Agent {
 }
 pub(super) fn current_feed() -> Result<String> {
     let url = format!("https://raw.githubusercontent.com/{REPO}/main/updates.txt");
-    let response = client().get(&url).call().map_err(|_| anyhow::anyhow!("GitHub недоступен"))?;
-    ensure!(response.get_url().starts_with("https://"), "Нужен HTTPS");
+    let response = client().get(&url).call().map_err(|_| anyhow::anyhow!(crate::Fault("github",None)))?;
+    ensure!(response.get_url().starts_with("https://"), crate::Fault("https",None));
     let mut s = String::new();
     response.into_reader().take(16385).read_to_string(&mut s)?;
-    ensure!(s.len() <= 16384, "Каталог превышает лимит");
+    ensure!(s.len() <= 16384, crate::Fault("feed_size",None));
     signed(&s, &["AutoAddons", "Countries", "BetterSpeed", "CountryEras", "PerkFilter", "EnginePort"])
 }
 pub(super) fn upgrade(i: &Item, feed: &str) -> Option<(String, String, u64)> {
