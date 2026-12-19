@@ -13,6 +13,7 @@ public sealed partial class Plugin
     static bool checkedUpdates;
     float menuCheck;
     Text badge;
+    ModWindow modsWindow;
 
     void CheckUpdates()
     {
@@ -35,10 +36,14 @@ public sealed partial class Plugin
 
     void UpdateMenu()
     {
-        if (badge || Time.unscaledTime < menuCheck) return;
+        if (Time.unscaledTime < menuCheck) return;
         menuCheck = Time.unscaledTime + 1;
+        if (badge) { modsWindow?.Tick(); return; }
         var menu = FindObjectOfType<Menu_Start>();
-        if (menu) badge = AttachVersion(menu);
+        if (!menu) return;
+        badge = AttachVersion(menu);
+        modsWindow = null;
+        Mods.Try(() => modsWindow = new ModWindow(menu, Packages, Native));
     }
 
     static string ModVersion(string name)
@@ -85,6 +90,12 @@ public sealed partial class Plugin
             copy.effectDistance = effect.effectDistance;
             copy.useGraphicAlpha = effect.useGraphicAlpha;
         }
+        text.text = "MTSXLoader " + LoaderVersion;
+        return text;
+    }
+
+    internal static string ModuleVersions()
+    {
         var versions = new System.Collections.Generic.List<string>();
         if (Addons != null) versions.Add("AutoAddons " + VersionOf(Addons));
         if (Countries != null) versions.Add("Countries " + VersionOf(Countries));
@@ -93,8 +104,6 @@ public sealed partial class Plugin
             var version = ModVersion(name);
             if (version != null) versions.Add(name + " " + version);
         }
-        text.text = "MTSXLoader " + LoaderVersion;
-        if (versions.Count > 0) text.text += "\n" + string.Join("\n", versions);
-        return text;
+        return string.Join(" ", versions);
     }
 }

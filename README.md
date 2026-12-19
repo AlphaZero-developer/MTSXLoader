@@ -5,13 +5,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/v0.27.0"><img alt="MTSXLoader 0.27.0" src="https://img.shields.io/badge/MTSXLoader-0.27.0-2563eb?style=flat-square"></a>
+  <a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/v0.28.1"><img alt="MTSXLoader 0.28.1" src="https://img.shields.io/badge/MTSXLoader-0.28.1-2563eb?style=flat-square"></a>
   <img alt="Steam Build 20855306" src="https://img.shields.io/badge/Steam-20855306-24364b?style=flat-square">
   <a href="#моды"><img alt="10 модов" src="https://img.shields.io/badge/%D0%9C%D0%BE%D0%B4%D1%8B-10-0f766e?style=flat-square"></a>
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.27.0/MTSXLoader-0.27.0.zip">Скачать MTSXLoader 0.27.0 для Windows (.zip)</a></strong>
+  <strong><a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.28.1/MTSXLoader-0.28.1.zip">Скачать MTSXLoader 0.28.1 для Windows (.zip)</a></strong>
   <br>
   <a href="#установка">Установка</a> · <a href="#моды">Моды</a> · <a href="#управление">Управление</a> · <a href="https://github.com/AlphaZero-developer/MTSXLoader/releases">Все релизы</a>
 </p>
@@ -20,8 +20,8 @@
 
 Установи загрузчик один раз и запускай игру через Steam как обычно. В комплекте уже есть автоматизация аддонов, расширенный выбор стран и исторические флаги. Ещё семь модов можно добавить по отдельности.
 
-- **Видно, что работает.** В главном меню отображаются версия загрузчика и активные моды.
-- **Можно отключить один мод или сразу все.** Для этого достаточно создать пустой файл в папке игры.
+- **Таблица модов.** В главном меню открой «Моды», чтобы сравнить версии и выбрать, что загрузится при следующем запуске.
+- **Можно отключить один мод или сразу все.** Для отдельного мода нажми «Отключить» в таблице. Для всех модов доступен безопасный режим.
 - **Компоненты обновляются независимо.** MTSXUpdater проверяет подписи файлов и устанавливает обновления после выхода из игры.
 - **Можно вернуться к исходной сборке.** Установщик сохраняет копию игровой библиотеки и восстанавливает её при удалении загрузчика.
 
@@ -51,7 +51,7 @@
 
 Понадобятся **PowerShell 7** и **.NET 11**. Для фоновой проверки обновлений нужен также **.NET Framework 4.7.2** или новее.
 
-1. Закрой игру. Скачай [MTSXLoader-0.27.0.zip](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.27.0/MTSXLoader-0.27.0.zip) и распакуй архив вне папки игры.
+1. Закрой игру. Скачай [MTSXLoader-0.28.1.zip](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.28.1/MTSXLoader-0.28.1.zip) и распакуй архив вне папки игры.
 2. Открой PowerShell 7 в папке с `Install-Native.ps1`. Подставь свой путь к игре и проверь план установки.
 
    ```powershell
@@ -65,11 +65,28 @@
    ./Install-Native.ps1 -Game $game -Apply
    ```
 
-4. Запусти игру через Steam. В левом верхнем углу главного меню появятся версия MTSXLoader и список активных модов.
+4. Запусти игру через Steam. Под «Настройками» появится кнопка «Моды».
 
 **Сохрани файл `MgsNative/original.bin`** до удаления загрузчика. В нём хранится исходная библиотека `Assembly-CSharp.dll`.
 
 ## Управление
+
+В таблице «Моды» нажми заголовок для сортировки. Повторное нажатие меняет порядок.
+В списке видно девять строк, остальные доступны при прокрутке.
+«При запуске» показывает выбор для следующего запуска игры.
+Перезапусти игру после включения или отключения мода.
+
+«Проверить версии» сравнивает версии файлов с подписанным каталогом MTSX.
+«Нет данных» означает, что для мода нет подтверждённой версии.
+Кнопка не устанавливает обновлений.
+
+Чтобы вручную обновить уже установленный загрузчик до 0.28.1, закрой игру,
+распакуй ZIP и проверь план обновления перед применением.
+
+```powershell
+./Install-Native.ps1 -Game $game -Upgrade
+./Install-Native.ps1 -Game $game -Upgrade -Apply
+```
 
 <details>
 <summary><strong>Как добавить мод</strong></summary>

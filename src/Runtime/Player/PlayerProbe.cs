@@ -46,6 +46,11 @@ internal sealed partial class PlayerProbe : MonoBehaviour
         try
         {
             Write("Unity " + Application.unityVersion + " x" + (8 * IntPtr.Size));
+            if (File.Exists(Path.Combine(Plugin.Root, "menu.flag")))
+            {
+                StartCoroutine(LoadCountries());
+                return;
+            }
             bool safe = File.Exists(Path.Combine(Plugin.Root, "MgsMods", "safe-mode.flag"));
             bool custom = File.Exists(Path.Combine(Plugin.Root, "custom.flag"));
             int count = Plugin.Mods.Count;

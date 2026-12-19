@@ -33,18 +33,25 @@ internal sealed partial class PlayerProbe
         {
             var start = Resources.FindObjectsOfTypeAll<Menu_Start>().First();
             var label = Plugin.AttachVersion(start);
+            if (File.Exists(Path.Combine(Plugin.Root, "menu.flag")))
+            {
+                TestModMenu(start);
+                Write("COMPLETE");
+                quit = 3;
+                yield break;
+            }
             Check(label == Plugin.AttachVersion(start) && !label.raycastTarget &&
                 label.text.Contains("MTSXLoader "), "MENU versions");
-            Check(label.text.Contains("CountryEras ") ==
+            Check(Plugin.ModuleVersions().Contains("CountryEras ") ==
                 File.Exists(Path.Combine(Plugin.Root, "eras.flag")), "MENU CountryEras state");
             PreviewMenu(start);
             void Test(string name, object module)
             {
                 bool expected = !File.Exists(Path.Combine(Plugin.Root, name + ".skip"));
-                Check(expected == (module != null) && expected == label.text.Contains(name + " "),
+                Check(expected == (module != null) && expected == Plugin.ModuleVersions().Contains(name + " "),
                     name + " active=" + expected);
                 if (!expected) return;
-                Check(label.text.Contains(name + " " + Plugin.VersionOf(module)), name + " version");
+                Check(Plugin.ModuleVersions().Contains(name + " " + Plugin.VersionOf(module)), name + " version");
                 var type = module.GetType().Assembly.GetType("Mgs.Host.ModTest", true);
                 ((ModuleProbe)Activator.CreateInstance(type)).Run();
             }

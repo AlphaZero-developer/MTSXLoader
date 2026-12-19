@@ -6,17 +6,17 @@ namespace Mgs.Host;
 
 internal sealed partial class PlayerProbe
 {
-    void PreviewMenu(Menu_Start menu)
+    void PreviewMenu(Menu_Start menu, string file = "menu.png", int width = 1920, int height = 1080)
     {
         var root = new GameObject("Menu preview", typeof(RectTransform), typeof(Canvas));
         var camera = new GameObject("Menu camera").AddComponent<Camera>();
-        var target = new RenderTexture(1920,1080,24);
-        var pixels = new Texture2D(1920,1080,TextureFormat.RGB24,false);
+        var target = new RenderTexture(width,height,24);
+        var pixels = new Texture2D(width,height,TextureFormat.RGB24,false);
         var old = RenderTexture.active;
         try
         {
             root.SetActive(false);
-            camera.aspect = 1920f / 1080;
+            camera.aspect = (float)width / height;
             var copy = Object.Instantiate(menu.gameObject, root.transform, false);
             foreach (var script in copy.GetComponentsInChildren<MonoBehaviour>(true))
                 if (!(script is UnityEngine.EventSystems.UIBehaviour)) script.enabled = false;
@@ -47,12 +47,12 @@ internal sealed partial class PlayerProbe
             Check(label.font == footer.font && label.fontStyle == footer.fontStyle &&
                 label.fontSize == footer.fontSize && label.GetComponents<Shadow>().Length ==
                 footer.GetComponents<Shadow>().Length, "MENU footer typography");
-            Write("MENU " + label.text.Replace("\n", " "));
+            Write("MENU " + label.text + " " + Plugin.ModuleVersions());
             camera.Render();
             RenderTexture.active = target;
-            pixels.ReadPixels(new Rect(0,0,1920,1080),0,0);
+            pixels.ReadPixels(new Rect(0,0,width,height),0,0);
             pixels.Apply();
-            File.WriteAllBytes(Path.Combine(Plugin.Root,"menu.png"), pixels.EncodeToPNG());
+            File.WriteAllBytes(Path.Combine(Plugin.Root,file), pixels.EncodeToPNG());
         }
         finally
         {

@@ -2,6 +2,8 @@ param(
     [Parameter(Mandatory)][string]$Game,
     [switch]$WithSdkMods,
     [switch]$Installed,
+    [string]$MenuPlayer,
+    [switch]$MenuOnline,
     [switch]$Campaign,
     [string]$ExtraMod,
     [string]$TestAssembly,
@@ -53,6 +55,9 @@ New-Item -ItemType Directory -Path $data,"$run/profile","$run/mods/MoreLogo","$r
 Write-Output $run
 try {
     Copy-Item -LiteralPath "$source/Managed" -Destination "$data/Managed" -Recurse
+    if ($MenuPlayer) {
+        Copy-Item -LiteralPath $MenuPlayer -Destination "$data/Managed/Mgs.Player.dll"
+    }
     if ($TestAssembly) {
         Copy-Item -LiteralPath $TestAssembly -Destination "$data/Managed/Assembly-CSharp.dll"
     }
@@ -101,6 +106,28 @@ try {
         throw 'More Logo test copy differs from the original'
     }
     Write-Output "More Logo $modDll SHA256 $hash"
+    if ($MenuPlayer) {
+        foreach ($flag in 'probe','menu') { New-Item -ItemType File "$run/$flag.flag" | Out-Null }
+        foreach ($id in 'EnginePort','PerkFilter') {
+            $file = "$Game/mods/$id/$id.mgs.dll"
+            if (Test-Path -LiteralPath $file) {
+                New-Item -ItemType Directory "$run/mods/$id" | Out-Null
+                Copy-Item -LiteralPath $file -Destination "$run/mods/$id"
+            }
+        }
+        if ($MenuOnline) { Remove-Item -LiteralPath "$run/MgsNative/offline.flag" }
+        $process = Start-Process -FilePath $exe -WorkingDirectory $run -WindowStyle Hidden `
+            -PassThru -ArgumentList '-batchmode -screen-width 1600 -screen-height 900 -logFile menu.log'
+        if (!$process.WaitForExit(90000)) {
+            if ($process.Path -eq $exe) { $process.Kill(); $process.WaitForExit() }
+            throw 'Menu timeout'
+        }
+        Get-Content "$run/probe.txt"
+        if (!(Select-String -Quiet -LiteralPath "$run/probe.txt" -Pattern '^COMPLETE$')) {
+            throw 'Menu probe failed'
+        }
+        return
+    }
     Copy-Item "$PSScriptRoot/bin/Release/net472/LogoProbe.mgs.dll" "$run/mods"
     $stages = if ($Campaign) { 'create', 'load', 'reload' } else { 'picker' }
     $save = Join-Path $run 'profile/savegame1.sav'
