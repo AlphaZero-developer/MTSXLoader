@@ -17,21 +17,15 @@ public sealed partial class Plugin
 
     void CheckUpdates()
     {
-        if (checkedUpdates || Application.isBatchMode || !Native || SafeMode) return;
+        if (checkedUpdates || !Native || SafeMode) return;
+        bool preview = Application.isBatchMode;
+        if (preview && (!Path.GetFileName(Root).StartsWith("logos-") ||
+            !File.Exists(Path.Combine(Root, "menu.flag")))) return;
         checkedUpdates = true;
         var state = Path.Combine(Root, "MgsNative");
         if (File.Exists(Path.Combine(state, "offline.flag"))) return;
-        var exe = Path.Combine(state, "MTSX.Update.exe");
-        if (!UpdaterInstall.Prepare(Root, journal.Write)) return;
-        using var process = System.Diagnostics.Process.GetCurrentProcess();
-        using var child = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-        {
-            FileName = exe,
-            WorkingDirectory = state,
-            Arguments = process.Id.ToString(),
-            UseShellExecute = false,
-            CreateNoWindow = true
-        });
+        if (UpdaterInstall.Prepare(Root, journal.Write))
+            MenuCatalog.Start(state, Packages, preview);
     }
 
     void UpdateMenu()

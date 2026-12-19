@@ -4,6 +4,23 @@ using System.Text;
 
 internal static partial class Program
 {
+    internal static Version Installed(string path)
+    {
+        var file = System.Diagnostics.FileVersionInfo.GetVersionInfo(path);
+        return new Version(file.FileMajorPart, file.FileMinorPart, file.FileBuildPart);
+    }
+
+    static void SendCatalog(string catalog)
+    {
+        try
+        {
+            if (!Console.IsOutputRedirected) return;
+            Console.WriteLine(Convert.ToBase64String(Encoding.UTF8.GetBytes(catalog)));
+            Console.Out.Flush();
+        }
+        catch (IOException) { /* The game may have closed during the request. */ }
+    }
+
     static void CheckHelper(string catalog)
     {
         const string id = "MTSXUpdater";

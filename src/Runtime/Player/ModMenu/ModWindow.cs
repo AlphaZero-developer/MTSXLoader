@@ -50,25 +50,40 @@ internal sealed partial class ModWindow
         FinishCheck();
     }
 
-    internal void FinishCheck()
+    void FinishCheck()
     {
-        if (window && check != null && check.IsCompleted)
+        if (!window || check == null || !check.IsCompleted) return;
+        ReadResult();
+        Draw();
+    }
+
+    bool Offline => File.Exists(Path.Combine(Plugin.Root, "MgsNative", "offline.flag")) ||
+        File.Exists(Path.Combine(root, "safe-mode.flag"));
+
+    void ReadResult()
+    {
+        compared = false;
+        published.Clear();
+        if (Offline)
         {
-            published.Clear();
-            if (check.IsFaulted)
-            {
-                Debug.LogWarning("MTSX catalog: " + check.Exception.GetBaseException().Message);
-                notice = T("Каталог недоступен", "Catalog unavailable");
-            }
-            else
-            {
-                compared = true;
-                foreach (var pair in check.Result) published.Add(pair.Key, pair.Value);
-                notice = T("Проверено версий", "Versions checked") + $"  {published.Count}/{mods.Count}";
-            }
             check = null;
-            Draw();
+            notice = T("Проверка отключена", "Checks disabled");
+            return;
         }
+        if (check == null || !check.IsCompleted) return;
+        if (check.IsFaulted)
+        {
+            Debug.LogWarning("MTSX catalog: " + check.Exception.GetBaseException().Message);
+            notice = T("Каталог недоступен", "Catalog unavailable");
+        }
+        else
+        {
+            compared = true;
+            foreach (var mod in mods)
+                if (check.Result.TryGetValue(mod.Key, out var version)) published[mod.Key] = version;
+            notice = T("Проверено версий", "Versions checked") + $"  {published.Count}/{mods.Count}";
+        }
+        check = null;
     }
 
     void Localize(bool russian)
@@ -95,9 +110,9 @@ internal sealed partial class ModWindow
             mods = new();
             notice = T("Ошибка чтения папки модов", "Cannot read mods folder");
         }
-        compared = false;
         scroll = null;
-        published.Clear();
+        check = MenuCatalog.Current;
+        if (mods.Count > 0) ReadResult();
         Draw();
         main.gameObject.SetActive(false);
     }
@@ -133,32 +148,10 @@ internal sealed partial class ModWindow
     void CheckVersions()
     {
         if (check != null) return;
-        if (File.Exists(Path.Combine(Plugin.Root, "MgsNative", "offline.flag")) ||
-            File.Exists(Path.Combine(root, "safe-mode.flag")))
-        {
-            notice = T("Проверка отключена", "Checks disabled");
-        }
-        else
-        {
-            notice = "";
-            compared = false;
-            var snapshot = mods;
-            check = Task.Run(() =>
-            {
-                var catalog = Mtsx.Updates.Release.Catalog();
-                var result = new Dictionary<string, Version>();
-                foreach (var mod in snapshot)
-                {
-                    try
-                    {
-                        var version = mod.Published(catalog);
-                        if (version != null) result.Add(mod.Key, version);
-                    }
-                    catch (Exception) { /* Unsupported or unsigned release. */ }
-                }
-                return result;
-            });
-        }
+        notice = "";
+        if (!Offline) MenuCatalog.Refresh(mods);
+        check = MenuCatalog.Current;
+        ReadResult();
         Draw();
     }
 }

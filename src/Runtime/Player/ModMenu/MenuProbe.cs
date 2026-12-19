@@ -27,17 +27,26 @@ internal sealed partial class PlayerProbe
         Click("Sort0");
         Check(Window() && !menu.Find("Menue").gameObject.activeSelf, "open");
         PreviewMenu(start, "mods.png");
-        Click("Check");
-        if (view.PendingCheck != null)
+        if (!File.Exists(Path.Combine(Plugin.Root, "MgsNative", "offline.flag")))
         {
-            Check(view.PendingCheck.Wait(30000), "catalog response");
+            var startup = MenuCatalog.Current;
+            Check(startup != null && startup.Wait(30000), "startup catalog without button");
             view.Tick();
             Check(Window().GetComponentsInChildren<Text>(true)
                 .Any(t => t.text == "Актуально" || t.text == "Есть обновление"),
                 "signed catalog versions");
             PreviewMenu(start, "versions.png");
+            Click("Back");
+            entry.onClick.Invoke();
+            Check(startup == MenuCatalog.Current && view.PendingCheck == null &&
+                Window().GetComponentsInChildren<Text>(true).Any(t => t.text == "Актуально"),
+                "reopen uses startup result");
+            Click("Check");
+            Check(MenuCatalog.Current != startup && MenuCatalog.Current.Wait(30000),
+                "manual refresh");
+            view.Tick();
         }
-        else Check(Window().GetComponentsInChildren<Text>(true)
+        else Check(MenuCatalog.Current == null && Window().GetComponentsInChildren<Text>(true)
             .Any(t => t.text == "Проверка отключена"), "offline");
         foreach (var item in new[] { "MoreLogo/MoreLogo.mgs.dll.disabled", "Countries/disabled.flag" })
         {

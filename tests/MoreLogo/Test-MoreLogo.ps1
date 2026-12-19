@@ -115,7 +115,18 @@ try {
                 Copy-Item -LiteralPath $file -Destination "$run/mods/$id"
             }
         }
-        if ($MenuOnline) { Remove-Item -LiteralPath "$run/MgsNative/offline.flag" }
+        if ($MenuOnline) {
+            $helper = 'MgsNative\MTSX.Update.exe'
+            Copy-Item -LiteralPath "$Game/$helper" -Destination "$run/$helper"
+            $files = @{}
+            foreach ($rel in $helper,"${title}_Data\Managed\Mgs.Player.dll",
+                "${title}_Data\Managed\Mgs.ModApi.dll") {
+                $files[$rel] = (Get-FileHash -LiteralPath "$run/$rel").Hash
+            }
+            $patch = (Get-FileHash -LiteralPath "$data/Managed/Assembly-CSharp.dll").Hash
+            @{Patched=$patch;Files=$files} | ConvertTo-Json | Set-Content "$run/MgsNative/installed.json"
+            Remove-Item -LiteralPath "$run/MgsNative/offline.flag"
+        }
         $process = Start-Process -FilePath $exe -WorkingDirectory $run -WindowStyle Hidden `
             -PassThru -ArgumentList '-batchmode -screen-width 1600 -screen-height 900 -logFile menu.log'
         if (!$process.WaitForExit(90000)) {

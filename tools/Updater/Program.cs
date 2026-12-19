@@ -42,19 +42,14 @@ internal static partial class Program
         return info;
     }
 
-    internal static Version Installed(string path)
-    {
-        var file = FileVersionInfo.GetVersionInfo(path);
-        return new Version(file.FileMajorPart, file.FileMinorPart, file.FileBuildPart);
-    }
-
     static int Main(string[] args)
     {
         try
         {
             ValidatePaths();
             if (Disabled()) return 0;
-            if (args.Length != 1 || !int.TryParse(args[0], out int pid)) return 1;
+            bool preview = args.Length == 2 && args[1] == "--check-only";
+            if ((!preview && args.Length != 1) || !int.TryParse(args[0], out int pid)) return 1;
             using var game = Process.GetProcessById(pid);
             if (!string.Equals(game.MainModule.FileName, Game("Mad Games Tycoon 2.exe"),
                 StringComparison.OrdinalIgnoreCase)) return 1;
@@ -62,6 +57,8 @@ internal static partial class Program
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
             File.WriteAllText(Local("update.log"), "");
             var catalog = Release.Catalog();
+            SendCatalog(catalog);
+            if (preview) return 0;
             CheckHelper(catalog);
             var updates = new List<Action>();
             foreach (var id in new[] { "MTSXLoader", "AutoAddons", "Countries", "CountryEras",
