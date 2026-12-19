@@ -5,15 +5,15 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/v0.28.1"><img alt="MTSXLoader 0.28.1" src="https://img.shields.io/badge/MTSXLoader-0.28.1-2563eb?style=flat-square"></a>
+  <a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/v0.29.0"><img alt="MTSXLoader 0.29.0" src="https://img.shields.io/badge/MTSXLoader-0.29.0-2563eb?style=flat-square"></a>
   <img alt="Steam Build 20855306" src="https://img.shields.io/badge/Steam-20855306-24364b?style=flat-square">
   <a href="#моды"><img alt="10 модов" src="https://img.shields.io/badge/%D0%9C%D0%BE%D0%B4%D1%8B-10-0f766e?style=flat-square"></a>
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.28.1/MTSXLoader-0.28.1.zip">Скачать MTSXLoader 0.28.1 для Windows (.zip)</a></strong>
+  <strong><a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.0/MGS-Setup-0.29.0.zip">Скачать установщик MTSXLoader 0.29.0 для Windows (.zip)</a></strong>
   <br>
-  <a href="#установка">Установка</a> · <a href="#моды">Моды</a> · <a href="#управление">Управление</a> · <a href="https://github.com/AlphaZero-developer/MTSXLoader/releases">Все релизы</a>
+  <a href="docs/SDK.md">Документация SDK</a> · <a href="#установка">Установка</a> · <a href="#моды">Моды</a> · <a href="#управление">Управление</a> · <a href="https://github.com/AlphaZero-developer/MTSXLoader/releases">Все релизы</a>
 </p>
 
 ## Зачем нужен MTSXLoader
@@ -46,39 +46,24 @@
 
 ## Установка
 
-В исходниках 0.29.0 появился [установщик для Windows](docs/Setup.md).
-Его можно собрать в PowerShell 7 командой `./Build-Setup.ps1 -Game $game`,
-где `$game` указывает папку игры. Распакуй архив из artifacts и запусти Mgs.Setup.exe.
-Для запуска установщика достаточно .NET Framework 4.7.2.
-Порядок установки из ранее опубликованного архива 0.28.1 приведён ниже.
+1. Закрой игру и распакуй [MGS-Setup-0.29.0.zip](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.0/MGS-Setup-0.29.0.zip) вне папки Steam.
+2. Запусти **Mgs.Setup.exe**. Нажми «Обзор…» и выбери файл Mad Games Tycoon 2.exe.
+3. Нажми «Проверить установку», сверь список файлов и выбери «Применить».
+4. Запусти игру через Steam и открой «Моды» под «Настройками».
 
-[Справочник SDK](docs/SDK.html) открывается локально в браузере.
-[WeeklyReport](examples/WeeklyReport/WeeklyReport.cs) показывает применение событий
-OnStudioWeek и OnSales. Сборка примера выполняется из корня исходников
-командой `dotnet build examples/WeeklyReport -c Release`.
+Для обновления до 0.29.0 используй тот же установщик. Он обновляет загрузчик вместе с API.
+Для возврата последней операции выбери «Проверить откат». [Совместимость и восстановление](docs/Setup.md).
 
-> [!IMPORTANT]
-> Проверенная конфигурация — **Windows, Steam Build 20855306, RealismMod, Unity 2022.3.2f1**. Установщик сверяет хеш игровой сборки. Поддержка других сборок в этом выпуске не заявлена.
+Установщику нужен .NET Framework 4.7.2 или новее. Проверено на Windows x86, Steam 20855306,
+RealismMod и Unity 2022.3.2f1. Для других сборок Unity 2022.3 x86 предусмотрена статическая проверка.
 
-Понадобятся **PowerShell 7** и **.NET 11**. Для фоновой проверки обновлений нужен также **.NET Framework 4.7.2** или новее.
+## Для авторов модов
 
-1. Закрой игру. Скачай [MTSXLoader-0.28.1.zip](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.28.1/MTSXLoader-0.28.1.zip) и распакуй архив вне папки игры.
-2. Открой PowerShell 7 в папке с `Install-Native.ps1`. Подставь свой путь к игре и проверь план установки.
+[Руководство SDK 0.21](docs/SDK.md) · [Справочник API](docs/Reference.md) · [Скачать SDK](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.0/MGS-SDK-0.21.0.zip) · [HTML с поиском](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.0/SDK.html)
 
-   ```powershell
-   $game = 'D:\SteamLibrary\steamapps\common\Mad Games Tycoon 2'
-   ./Install-Native.ps1 -Game $game
-   ```
-
-3. Если путь и список изменений верны, выполни в том же окне команду установки.
-
-   ```powershell
-   ./Install-Native.ps1 -Game $game -Apply
-   ```
-
-4. Запусти игру через Steam. Под «Настройками» появится кнопка «Моды».
-
-**Сохрани файл `MgsNative/original.bin`** до удаления загрузчика. В нём хранится исходная библиотека `Assembly-CSharp.dll`.
+Пример [WeeklyReport](examples/WeeklyReport/WeeklyReport.cs) показывает подписку на события
+`OnStudioWeek` и `OnSales`. Для сборки выполни `dotnet build examples/WeeklyReport -c Release`
+из корня репозитория или распакованного SDK.
 
 ## Управление
 
@@ -87,26 +72,17 @@ OnStudioWeek и OnSales. Сборка примера выполняется из
 «При запуске» показывает выбор для следующего запуска игры.
 Перезапусти игру после включения или отключения мода.
 
-В сборке из исходников 0.28.2 проверка версий выполняется при запуске игры.
-Таблица сохраняет результат до выхода из игры. В выпусках с версии 0.28.1
-кнопка «Проверить версии» сравнивает версии файлов с подписанным каталогом MTSX.
+Проверка версий выполняется при запуске игры. Результат сохраняется до выхода.
+Кнопка «Проверить версии» сравнивает версии файлов с подписанным каталогом MTSX.
 «Нет данных» означает, что для мода нет подтверждённой версии.
 Кнопка не устанавливает обновлений.
-
-Чтобы вручную обновить уже установленный загрузчик до 0.28.1, закрой игру,
-распакуй ZIP и проверь план обновления перед применением.
-
-```powershell
-./Install-Native.ps1 -Game $game -Upgrade
-./Install-Native.ps1 -Game $game -Upgrade -Apply
-```
 
 <details>
 <summary><strong>Как добавить мод</strong></summary>
 
 Закрой игру и открой релиз нужного мода из [таблицы](#моды). Если в архиве есть папка `mods`, распакуй её в корень игры. Если в архиве только папка мода, помести её внутрь `mods`. Например, файл PerkFilter должен оказаться в `mods/PerkFilter/PerkFilter.mgs.dll`.
 
-**MarketEvents** устанавливается отдельно из папки с установщиком загрузчика. Здесь и далее `$game` — путь из [шага установки](#установка).
+**MarketEvents** устанавливается отдельно из папки с установщиком загрузчика. Для команд PowerShell ниже нужна [сборка из исходников](#сборка-из-исходников). Переменная `$game` содержит путь к игре.
 
 ```powershell
 ./Install-MarketEvents.ps1 -Game $game -Apply
@@ -133,7 +109,7 @@ OnStudioWeek и OnSales. Сборка примера выполняется из
 <details>
 <summary><strong>Как обновить загрузчик и моды</strong></summary>
 
-Если установлен MTSXLoader 0.21.0 или новее и обновления включены, дождись главного меню, закрой игру и запусти её снова. Нужны доступ к GitHub и права на запись в папку игры.
+Для перехода на 0.29.0 скачай [установщик](#установка). Автоматическая проверка использует версии из подписанного каталога.
 
 Помощник сравнивает установленные версии с [каталогом](updates.txt), проверяет подписи и контрольные суммы, а после выхода заменяет файлы. Отключённые и изменённые вручную моды пропускаются. Для обновления EnginePort и PerkFilter нужен [MTSXUpdater 1.4.0](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/MTSXUpdater-v1.4.0) или новее. Для Live Market нужен [MTSXUpdater 1.5.0](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/MTSXUpdater-v1.5.0) или новее. Обновляется DLL, оба каталога сохраняются.
 
@@ -144,7 +120,7 @@ OnStudioWeek и OnSales. Сборка примера выполняется из
 <details>
 <summary><strong>Как удалить загрузчик или перейти с SDK 0.20.0</strong></summary>
 
-Закрой игру. Если установлен MarketEvents, сначала выполни в папке с установщиком нового выпуска команду удаления мода.
+Для отката установки через EXE используй [инструкцию](docs/Setup.md). Для старой установки через PowerShell собери проект из исходников и закрой игру. Если установлен MarketEvents, сначала выполни в папке с установщиком нового выпуска команду удаления мода.
 
 ```powershell
 ./Install-MarketEvents.ps1 -Game $game -Uninstall -Apply
@@ -160,15 +136,16 @@ OnStudioWeek и OnSales. Сборка примера выполняется из
 
 </details>
 
-<details>
-<summary><strong>Как собрать проект из исходников</strong></summary>
+## Сборка из исходников
 
-В корне репозитория укажи путь к установленной игре в переменной `$game` и запусти сборку.
+Понадобятся PowerShell 7, .NET SDK 11 и установленная игра. В корне репозитория выполни
 
 ```powershell
+$game = 'D:\SteamLibrary\steamapps\common\Mad Games Tycoon 2'
 ./Build.ps1 -Game $game
+./Build-Setup.ps1 -Game $game
+dotnet run --project tests/Studio -c Release
 ```
 
-Игровые библиотеки берутся из локальной установки. Лицензии на флаги, данные Unicode и Mono.Cecil находятся в [docs](docs).
-
-</details>
+Установщик появится в папке `artifacts`. Игровые библиотеки берутся из локальной установки.
+Лицензии на флаги, данные Unicode и Mono.Cecil находятся в [docs](docs).
