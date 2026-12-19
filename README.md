@@ -1,5 +1,14 @@
 # MTSXLoader
 
+[EnginePort 1.0.0](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/EnginePort-v1.0.0)
+позволяет сменить платформу существующего движка без добавления функции.
+
+[PerkFilter 1.0.0](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/PerkFilter-v1.0.0)
+фильтрует кандидатов на рынке труда по перку и профессии.
+
+[Установка, сборка и проверка обоих модов](docs/EnginePort.md).
+Автообновления поддерживаются с MTSXUpdater 1.4.0.
+
 [More Logo 1.0.0](docs/MoreLogo.md) добавляет 100 логотипов студий без надписей.
 [Скачать ZIP](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/MoreLogo-v1.0.0/MoreLogo-1.0.0.zip) · [Все 100 знаков](docs/MoreLogo/gallery.png)
 

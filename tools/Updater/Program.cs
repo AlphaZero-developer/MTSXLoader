@@ -19,8 +19,7 @@ internal static partial class Program
     static string Hash(string path) => Release.Hash(File.ReadAllBytes(path));
     static void Log(string text) => File.AppendAllText(Local("update.log"),
         DateTime.UtcNow.ToString("O") + " " + text + Environment.NewLine);
-    static bool Disabled() => File.Exists(Local("offline.flag")) ||
-        File.Exists(Game(@"mods\safe-mode.flag"));
+    static bool Disabled() => File.Exists(Local("offline.flag")) || File.Exists(Game(@"mods\safe-mode.flag"));
 
     static void ValidatePaths()
     {
@@ -65,7 +64,8 @@ internal static partial class Program
             var catalog = Release.Catalog();
             CheckHelper(catalog);
             var updates = new List<Action>();
-            foreach (var id in new[] { "MTSXLoader", "AutoAddons", "Countries", "CountryEras", "MarketEvents", "BetterSpeed", "Currencies" })
+            foreach (var id in new[] { "MTSXLoader", "AutoAddons", "Countries", "CountryEras",
+                "MarketEvents", "BetterSpeed", "Currencies", "PerkFilter", "EnginePort" })
             {
                 try
                 {

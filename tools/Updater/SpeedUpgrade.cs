@@ -6,9 +6,17 @@ internal static partial class Program
     // Only the distributed standalone binaries can join the managed manifest.
     static void AdoptStandalone(string id, Dictionary<string,object> files, string path)
     {
-        if (id != "BetterSpeed" && id != "Currencies") return;
+        if (id != "BetterSpeed" && id != "Currencies" &&
+            id != "PerkFilter" && id != "EnginePort") return;
         var hash = Hash(Game(path));
-        if (id == "Currencies")
+        if (id == "PerkFilter" || id == "EnginePort")
+        {
+            string original = id == "PerkFilter"
+                ? "68E764E2DBE9106DF8EC45099AE3591F3B9CF707D5AED10C58B52F447BFA6C61"
+                : "64648E1030F307D1CA2B519F4E83F4C9BB4D440C906951894B90B9243D9F80DA";
+            if (hash != original) throw new InvalidDataException("Unrecognized " + id);
+        }
+        else if (id == "Currencies")
         {
             if (hash != "3306F656781AE4CC22E3D88A64A30F62F4CD51C43061BC025742DD59BB059E02" &&
                 hash != "A296BB18F97C584A0F69B4129E51BA1752D4DEE7DF854D00B4484D5AB6AFBFB6" &&

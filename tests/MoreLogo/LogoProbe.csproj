@@ -7,6 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="Profile/**/*.cs" />
+    <Compile Include="$(ExtraChecks)/*.cs" Condition="'$(ExtraChecks)' != ''" />
     <ProjectReference Include="Profile/TestProfile.csproj" />
     <ProjectReference Include="../../src/Runtime/Api/Mgs.ModApi.csproj" Private="false" />
     <Reference Include="$(Managed)\Assembly-CSharp.dll" Private="false" />

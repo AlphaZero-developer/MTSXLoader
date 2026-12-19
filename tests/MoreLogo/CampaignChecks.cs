@@ -9,8 +9,10 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
-internal sealed class CampaignChecks
+internal sealed partial class CampaignChecks
 {
+    partial void Inspect(mainScript main, GUI_Main gui, bool create);
+    partial void InspectFrames(GUI_Main gui, ref IEnumerator frames);
     const string Studio = "Ember Drake";
     const int Logo = 273;
     const int Slot = 1;
@@ -109,6 +111,10 @@ internal sealed class CampaignChecks
         gui.BUTTON_GameSpeed(0);
         for (int i = 0; i < 12; i++) yield return null;
         Check(create ? started && !loaded : loaded && !started, "expected game event");
+        Inspect(main, gui, create);
+        IEnumerator frames = null;
+        InspectFrames(gui, ref frames);
+        while (frames != null && frames.MoveNext()) yield return frames.Current;
         Check(!main.multiplayer && !main.settings_sandbox && main.myPubS_ &&
             main.myPubS_.myID == main.myID && main.GetCompanyName() == Studio, Studio);
         var hud = gui.uiObjects[11].GetComponent<Image>();

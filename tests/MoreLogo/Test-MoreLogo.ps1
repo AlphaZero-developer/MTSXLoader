@@ -2,7 +2,10 @@ param(
     [Parameter(Mandatory)][string]$Game,
     [switch]$WithSdkMods,
     [switch]$Installed,
-    [switch]$Campaign
+    [switch]$Campaign,
+    [string]$ExtraMod,
+    [string]$TestAssembly,
+    [string]$CampaignChecks
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot)
@@ -31,8 +34,9 @@ if ($Installed) {
 } else {
     $projects = @($mod, $PSScriptRoot)
 }
+if ($CampaignChecks) { $CampaignChecks = (Resolve-Path -LiteralPath $CampaignChecks).Path }
 foreach ($dir in $projects) {
-    dotnet build $dir -c Release "-p:MgtGame=$Game" --nologo -v:q
+    dotnet build $dir -c Release "-p:MgtGame=$Game" "-p:ExtraChecks=$CampaignChecks" --nologo -v:q
     if ($LASTEXITCODE) { throw "Build failed in $dir" }
 }
 $cecil = Join-Path $root 'artifacts/player/Mono.Cecil.dll'
@@ -49,6 +53,9 @@ New-Item -ItemType Directory -Path $data,"$run/profile","$run/mods/MoreLogo","$r
 Write-Output $run
 try {
     Copy-Item -LiteralPath "$source/Managed" -Destination "$data/Managed" -Recurse
+    if ($TestAssembly) {
+        Copy-Item -LiteralPath $TestAssembly -Destination "$data/Managed/Assembly-CSharp.dll"
+    }
     & "$PSScriptRoot/Profile/Set-TestProfile.ps1" -Run $run -Campaign:$Campaign
     foreach ($file in $playerFiles) { Copy-Item -LiteralPath "$Game/$file" -Destination $run }
     foreach ($file in Get-ChildItem -LiteralPath $source -File) {
@@ -65,6 +72,12 @@ try {
         -Target "$Game/MonoBleedingEdge"
     Set-Content -LiteralPath "$run/MgsNative/installed.json" -Value '{}'
     New-Item -ItemType File -Path "$run/MgsNative/offline.flag" | Out-Null
+    if ($ExtraMod) {
+        $extra = Get-Item -LiteralPath $ExtraMod
+        $folder = Join-Path "$run/mods" $extra.Name
+        New-Item -Path $folder -ItemType Directory | Out-Null
+        Get-ChildItem -LiteralPath $extra.FullName -File | Copy-Item -Destination $folder
+    }
     if ($WithSdkMods) {
         $state = Get-Content -LiteralPath "$Game/MgsNative/installed.json" -Raw | ConvertFrom-Json
         foreach ($id in 'AutoAddons','Countries','CountryEras','BetterSpeed',
