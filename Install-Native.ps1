@@ -56,6 +56,8 @@ if(Test-Path -LiteralPath $manifest){
             $changed=$changed[0..1]
         }
         if($adopt -or !$info.Files.$eras){$changed+=$eras}
+        $api="$managed\Mgs.ModApi.dll"
+        if($info.Files.$api -ne (Get-Digest "$player\Mgs.ModApi.dll")){$changed+=$api}
         $installed=[version](Get-Item "$root\$managed\Mgs.Player.dll").VersionInfo.FileVersion
         $candidate=[version](Get-Item "$player\Mgs.Player.dll").VersionInfo.FileVersion
         if($installed -gt $candidate){throw 'Installed loader is newer'}

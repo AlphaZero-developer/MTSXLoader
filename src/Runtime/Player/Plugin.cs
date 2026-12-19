@@ -65,7 +65,7 @@ public sealed partial class Plugin : MonoBehaviour
     void Awake()
     {
         journal = new Journal(Root, text => Debug.Log("[MGS] " + text));
-        journal.Write($"START sdk=0.20.0 unity={Application.unityVersion} bits={IntPtr.Size*8}");
+        journal.Write($"START sdk=0.21.0 unity={Application.unityVersion} bits={IntPtr.Size*8}");
         Mods = new Runtime(journal.Write);
         ConfigureStrategies();
         var record = Path.Combine(Root, "record.flag");

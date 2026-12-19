@@ -32,16 +32,20 @@ public sealed partial class Runtime : IDisposable
 
     public void Register(Mod mod)
     {
-        string id = mod.Id;
+        string id = Context.Key(mod.Id);
         if (instances.ContainsKey(id)) throw new InvalidOperationException("Duplicate mod " + id);
         var needs = mod.Requires.ToArray();
         foreach (var need in needs)
             if (!instances.ContainsKey(need)) throw new InvalidOperationException("Missing " + need);
         var c = new Context(this, id, log);
-        try { mod.Load(c); }
+        CheckClaims(mod, c);
+        try
+        {
+            mod.Load(c);
+            if (c.League != null && registered.Any(x => x.League != null))
+                throw new InvalidOperationException("Only one Agents pack can control the simulation");
+        }
         catch { Try(mod.Unload); throw; }
-        if (c.League != null && registered.Any(x => x.League != null))
-            throw new InvalidOperationException("Only one Agents pack can control the simulation");
         c.Closed = true;
         c.Needs = needs;
         instances.Add(id, mod);
@@ -140,12 +144,16 @@ public sealed partial class Runtime : IDisposable
         Pump();
         if (Company == null) return;
         int key = Company.Year * 10000 + Company.Month * 100 + Company.Week;
-        if (lastWeek != -1 && lastWeek != key) Notify(new Notice(Signal.WeekChanged, key));
+        bool changed = lastWeek != -1 && lastWeek != key;
         lastWeek = key;
+        if (!changed) return;
+        ReportStudio();
+        Notify(new Notice(Signal.WeekChanged, key));
     }
 
     public void Dispose()
     {
+        foreach (var c in registered) c.Ready = false;
         if (Profiling) ReportPerformance();
         foreach (var mod in instances.Values.Reverse()) Try(mod.Unload);
         instances.Clear();

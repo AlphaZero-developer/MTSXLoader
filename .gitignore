@@ -17,3 +17,5 @@ obj/
 
 /artifacts/live-market-*/
 /artifacts/LiveMarket-*.zip
+/artifacts/setup-*/
+/artifacts/MGS-Setup-*.zip

@@ -19,11 +19,13 @@ internal sealed partial class CampaignChecks
     readonly string stage;
     readonly string root = Path.GetDirectoryName(Application.dataPath);
     readonly Action<string> log;
+    readonly Context api;
     bool started, saved, loaded;
 
     internal CampaignChecks(Context context, string stage)
     {
         this.stage = stage;
+        api = context;
         log = context.Log;
         context.OnEvent = notice =>
         {

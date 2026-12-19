@@ -3,6 +3,7 @@ param(
     [switch]$WithSdkMods,
     [switch]$Installed,
     [string]$MenuPlayer,
+    [string]$RuntimeDirectory,
     [switch]$MenuOnline,
     [switch]$Campaign,
     [string]$ExtraMod,
@@ -55,6 +56,11 @@ New-Item -ItemType Directory -Path $data,"$run/profile","$run/mods/MoreLogo","$r
 Write-Output $run
 try {
     Copy-Item -LiteralPath "$source/Managed" -Destination "$data/Managed" -Recurse
+    if ($RuntimeDirectory) {
+        foreach ($file in 'Mgs.Player.dll','Mgs.ModApi.dll') {
+            Copy-Item -LiteralPath "$RuntimeDirectory/$file" -Destination "$data/Managed/$file"
+        }
+    }
     if ($MenuPlayer) {
         Copy-Item -LiteralPath $MenuPlayer -Destination "$data/Managed/Mgs.Player.dll"
     }

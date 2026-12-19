@@ -10,8 +10,10 @@ internal static class NativeFiles
         if (!File.Exists(Path.Combine(dir, "installed.json"))) return file;
         var backup = Path.Combine(dir, "original.bin");
         using var stream = File.OpenRead(backup);
+        using var manifest = System.Text.Json.JsonDocument.Parse(
+            File.ReadAllText(Path.Combine(dir, "installed.json")));
         if (Convert.ToHexString(SHA256.HashData(stream)) !=
-            "6E7245D178C4C3213B45E627E89BD4A2051A172357BB439EDC2680892D5CFD8C")
+            manifest.RootElement.GetProperty("Original").GetString())
             throw new InvalidDataException("Unexpected original game assembly");
         if (File.ReadAllText(Path.Combine(dir, "patched.sha256")).Trim() !=
             Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file))))

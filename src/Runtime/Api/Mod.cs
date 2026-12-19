@@ -8,6 +8,10 @@ public abstract class Mod
 {
     public abstract string Id { get; }
     public virtual IEnumerable<string> Requires => Array.Empty<string>();
+    /// <summary>Incompatible mod IDs. Checked in both directions before Load.</summary>
+    public virtual IEnumerable<string> Conflicts => Array.Empty<string>();
+    /// <summary>Exclusive feature keys. The first successfully registered owner wins.</summary>
+    public virtual IEnumerable<string> Exclusive => Array.Empty<string>();
     public abstract void Load(Context context);
     public virtual void Unload() { }
 }
@@ -114,7 +118,7 @@ public sealed partial class Context
     {
         if (Closed || string.IsNullOrWhiteSpace(label) || action == null)
             throw new InvalidOperationException("Invalid room command");
-        Commands.Add(label, action);
+        Commands.Add(label, runtime.GuardCommand(this, label, action));
     }
 
     public string Get(string key, string fallback = "") =>

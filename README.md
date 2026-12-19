@@ -46,6 +46,17 @@
 
 ## Установка
 
+В исходниках 0.29.0 появился [установщик для Windows](docs/Setup.md).
+Его можно собрать в PowerShell 7 командой `./Build-Setup.ps1 -Game $game`,
+где `$game` указывает папку игры. Распакуй архив из artifacts и запусти Mgs.Setup.exe.
+Для запуска установщика достаточно .NET Framework 4.7.2.
+Порядок установки из ранее опубликованного архива 0.28.1 приведён ниже.
+
+[Справочник SDK](docs/SDK.html) открывается локально в браузере.
+[WeeklyReport](examples/WeeklyReport/WeeklyReport.cs) показывает применение событий
+OnStudioWeek и OnSales. Сборка примера выполняется из корня исходников
+командой `dotnet build examples/WeeklyReport -c Release`.
+
 > [!IMPORTANT]
 > Проверенная конфигурация — **Windows, Steam Build 20855306, RealismMod, Unity 2022.3.2f1**. Установщик сверяет хеш игровой сборки. Поддержка других сборок в этом выпуске не заявлена.
 

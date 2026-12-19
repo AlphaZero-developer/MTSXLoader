@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Runtime/Api/Mgs.ModApi.csproj" />
+    <ProjectReference Include="../../examples/WeeklyReport/WeeklyReport.csproj" />
+  </ItemGroup>
+</Project>

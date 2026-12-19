@@ -64,4 +64,50 @@ internal static class AgentRolls
             body.OptimizeMacros();
         }
     }
+
+    // Replace the initial project roll before pending DLC and forced contract overrides.
+    // Preserve the branch target by reusing the existing load of the publisher.
+    internal static void InstallAgentChoice(MethodDefinition method, MethodReference handler)
+    {
+        var body = method.Body;
+        body.SimplifyMacros();
+        var code = body.Instructions;
+        var field = code.FirstOrDefault(x => x.OpCode == Ldfld && x.Operand is FieldReference f &&
+            f.Name == "nextGameAddon" && f.DeclaringType == method.DeclaringType);
+        var anchor = field?.Previous;
+        var dispatch = code.SingleOrDefault(x => x.OpCode == Switch && ((Instruction[])x.Operand).Length == 13);
+        if (anchor?.OpCode != Ldarg || anchor.Operand != body.ThisParameter || anchor.Previous.OpCode != Stloc ||
+            dispatch?.Previous.OpCode != Ldloc || dispatch.Previous.Operand != anchor.Previous.Operand ||
+            method.Parameters.Count != 2 || method.Parameters[0].ParameterType.FullName != "System.Boolean" ||
+            handler.ReturnType.FullName != "System.Int32")
+            throw new InvalidDataException("Unsupported NPC project selection layout");
+        var kind = (VariableDefinition)anchor.Previous.Operand;
+        if (kind.VariableType.FullName != "System.Int32") throw new InvalidDataException("Unknown project kind");
+        var il = body.GetILProcessor();
+        il.InsertBefore(field, Instruction.Create(Ldloc, kind));
+        il.InsertBefore(field, Instruction.Create(Ldarg, method.Parameters[0]));
+        il.InsertBefore(field, Instruction.Create(Call, handler));
+        il.InsertBefore(field, Instruction.Create(Stloc, kind));
+        il.InsertBefore(field, Instruction.Create(Ldarg_0));
+        body.OptimizeMacros();
+    }
+    internal static void InstallBusiness(MethodDefinition method, MethodReference handler)
+    {
+        var body = method.Body;
+        body.SimplifyMacros();
+        var check = body.Instructions.FirstOrDefault(x => x.OpCode == Call && x.Operand is MethodReference f &&
+            f.Name == "IsTochterfirma");
+        var anchor = check?.Previous;
+        if (anchor?.OpCode != Ldarg || anchor.Operand != body.ThisParameter || anchor.Previous.OpCode != Stloc ||
+            anchor.Previous.Operand is not VariableDefinition roll || roll.VariableType.FullName != "System.Int32" ||
+            roll.Index != 0 || method.Parameters.Count != 2 || method.Parameters[0].ParameterType.Name != "gameScript")
+            throw new InvalidDataException("Unsupported NPC business model layout");
+        var il = body.GetILProcessor();
+        il.InsertBefore(check, Instruction.Create(Ldloc, roll));
+        il.InsertBefore(check, Instruction.Create(Ldarg, method.Parameters[0]));
+        il.InsertBefore(check, Instruction.Create(Call, handler));
+        il.InsertBefore(check, Instruction.Create(Stloc, roll));
+        il.InsertBefore(check, Instruction.Create(Ldarg_0));
+        body.OptimizeMacros();
+    }
 }

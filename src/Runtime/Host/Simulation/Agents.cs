@@ -34,8 +34,10 @@ public sealed partial class Plugin
     public static void AgentSales(gameScript __instance)
     {
         var game = __instance;
-        if (!game || !Solo(game.mS_) || Mods.Agents is not AgentLeague agents ||
-            !game.isOnMarket || game.pubOffer || game.weeksOnMarket is not (4 or 12 or 26)) return;
+        if (!game || !Solo(game.mS_) || !game.isOnMarket || game.pubOffer) return;
+        Mods.ReportSales(Company.Sales(game));
+        if (Mods.Agents is not AgentLeague agents || game.weeksOnMarket is not (4 or 12 or 26))
+            return;
         agents.Sales(game.developerID, game.publisherID, new AgentResult(game.myID, game.maingenre,
             game.gameMainTheme, game.reviewTotal, game.weeksOnMarket, game.GetGesamtGewinn()));
     }

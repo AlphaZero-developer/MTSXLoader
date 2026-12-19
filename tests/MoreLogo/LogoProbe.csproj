@@ -6,7 +6,7 @@
     <Managed>$(MgtGame)\Mad Games Tycoon 2_Data\Managed</Managed>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Remove="Profile/**/*.cs" />
+    <Compile Remove="Profile/**/*.cs;Studio/**/*.cs" />
     <Compile Include="$(ExtraChecks)/*.cs" Condition="'$(ExtraChecks)' != ''" />
     <ProjectReference Include="Profile/TestProfile.csproj" />
     <ProjectReference Include="../../src/Runtime/Api/Mgs.ModApi.csproj" Private="false" />
