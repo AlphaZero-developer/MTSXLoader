@@ -1,16 +1,18 @@
 # MGS SDK 0.21.0
 
-[Скачать SDK](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.0/MGS-SDK-0.21.0.zip) · [Справочник API](Reference.md) · [HTML с поиском](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.0/SDK.html)
+[Скачать SDK](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.1/MGS-SDK-0.21.0.zip) · [Справочник API](Reference.md) · [HTML с поиском](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.1/SDK.html)
 
 [Выбор инструментов](#start) · [Первый мод](#first) · [Установка и откат](#setup) · [События](#events) · [Снимок студии](#snapshot) · [Рецепты C#](#recipes) · [Изменение данных](#data) · [Конфликты](#conflicts) · [Диагностика](#errors)
 
 <a id="start"></a>
 
+[Быстрый старт SDK с примером WeeklyReport](../README.md#быстрый-старт-sdk)
+
 ## Разработка модов
 
 | Задача | С чего начать |
 | --- | --- |
-| Поставить готовый мод | [Mgs.Setup.exe и каталог mods](#setup) |
+| Поставить готовый мод | [MTSX Installer и каталог mods](#setup) |
 | Реагировать на продажи, выпуск и смену недели | [Мод C# на Mgs.ModApi 0.21](#first) |
 | Менять цены, жанры и локализацию в файлах | [Mgs.Sdk 0.21 и CLI](#data) |
 | Задать поведение без компиляции | XML-пакет *.mgs.xml. Примеры в папке examples |
@@ -72,7 +74,9 @@ examples.weekly: year=2001 games=1 revenue=55555
 
 ## Установка и откат
 
-Распакуй папку Setup целиком, запусти `Mgs.Setup.exe` и выбери EXE игры. Требуется .NET Framework 4.7.2 или новее. Для установки PowerShell и .NET 11 не нужны.
+На Windows 11 x64 следуй [инструкции MTSX Installer](MTSXInstaller.md).
+
+Для прежнего установщика распакуй папку Setup целиком, запусти `Mgs.Setup.exe` и выбери EXE игры. Требуется .NET Framework 4.7.2 или новее. Для установки PowerShell и .NET 11 не нужны.
 
 Закрой игру. Нажми «Проверить установку», сверь список изменений и нажми «Применить». Для возврата последней операции выбери «Проверить откат». Если после установки изменились файлы, сначала выясни причину. Не удаляй original.bin и setup-*.undo.
 

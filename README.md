@@ -1,28 +1,52 @@
 <h1 align="center">MTSXLoader</h1>
 
-В этой ветке доступен [MTSX Installer для Windows 11 x64](docs/MTSXInstaller.md).
-Команда `./tools/Installer/Build.ps1 -Game $game` собирает два EXE в `artifacts`.
-В комплект входит локальная версия MTSXLoader 0.29.1.
-
 <p align="center">
   Загрузчик модов для <strong>Mad Games Tycoon 2</strong> на Windows
 </p>
 
 <p align="center">
-  <a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/v0.29.0"><img alt="MTSXLoader 0.29.0" src="https://img.shields.io/badge/MTSXLoader-0.29.0-2563eb?style=flat-square"></a>
+  <a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/v0.29.1"><img alt="MTSXLoader 0.29.1" src="https://img.shields.io/badge/MTSXLoader-0.29.1-2563eb?style=flat-square"></a>
   <img alt="Steam Build 20855306" src="https://img.shields.io/badge/Steam-20855306-24364b?style=flat-square">
-  <a href="#моды"><img alt="10 модов" src="https://img.shields.io/badge/%D0%9C%D0%BE%D0%B4%D1%8B-10-0f766e?style=flat-square"></a>
+  <a href="#моды"><img alt="12 модов" src="https://img.shields.io/badge/%D0%9C%D0%BE%D0%B4%D1%8B-12-0f766e?style=flat-square"></a>
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.0/MGS-Setup-0.29.0.zip">Скачать установщик MTSXLoader 0.29.0 для Windows (.zip)</a></strong>
+  <strong><a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.1/MTSXInstaller-Offline.exe">Скачать MTSX Installer для Windows 11 x64</a></strong>
   <br>
-  <a href="docs/SDK.md">Документация SDK</a> · <a href="#установка">Установка</a> · <a href="#моды">Моды</a> · <a href="#управление">Управление</a> · <a href="https://github.com/AlphaZero-developer/MTSXLoader/releases">Все релизы</a>
+  <a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.1/MTSXInstaller.exe">Сетевая версия</a> · <a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.1/MGS-SDK-0.21.0.zip">Скачать SDK для разработки</a> · <a href="docs/SDK.md">Документация</a>
 </p>
+
+## Установка
+
+1. Закрой Mad Games Tycoon 2 и запусти [MTSXInstaller-Offline.exe](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.1/MTSXInstaller-Offline.exe).
+2. Проверь найденную папку игры и нажми «Продолжить». Если загрузчик уже есть, выбери «Изменить компоненты».
+3. Выбери моды, нажми «Проверить план», затем «Установить». В конце нажми «Запустить игру».
+
+Все 12 модов входят в автономный EXE. Сетевой вариант загружает часть выбранных файлов с GitHub.
+Для игры не нужны команды, Rust, Visual Studio или .NET SDK.
+[Поиск игры, восстановление и откат](docs/MTSXInstaller.md) · [Список модов](#моды)
+
+## Быстрый старт SDK
+
+1. [Скачай MGS SDK 0.21.0](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.1/MGS-SDK-0.21.0.zip) и распакуй ZIP в отдельную папку вне Steam.
+2. Для разработки на C# установи .NET SDK (проверено с 11). Открой терминал в папке с README.md из архива и собери пример.
+
+   ```console
+   dotnet build examples/WeeklyReport -c Release
+   ```
+
+3. Установи загрузчик по инструкции выше. Закрой игру и создай рядом с EXE игры папку `mods/WeeklyReport`.
+4. Скопируй туда только `examples/WeeklyReport/bin/Release/netstandard2.0/WeeklyReport.mgs.dll`.
+   Запусти игру и проверь WeeklyReport в главном меню «Моды».
+
+[Первый мод](docs/SDK.md#first) · [Справочник API](docs/Reference.md) · [HTML с поиском](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.1/SDK.html)
+
+В архиве SDK сохранена прежняя папка Setup. Для Windows 11 используй MTSX Installer.
+Для новых функций экономики бери [исходники API](src/Runtime/Api/Economy) из репозитория.
 
 ## Зачем нужен MTSXLoader
 
-Установи загрузчик один раз и запускай игру через Steam как обычно. В комплекте уже есть автоматизация аддонов, расширенный выбор стран и исторические флаги. Ещё семь модов можно добавить по отдельности.
+Установи загрузчик один раз и запускай игру через Steam как обычно. В комплекте уже есть автоматизация аддонов, расширенный выбор стран и исторические флаги. Ещё девять модов можно добавить по отдельности.
 
 - **Таблица модов.** В главном меню открой «Моды», чтобы сравнить версии и выбрать, что загрузится при следующем запуске.
 - **Можно отключить один мод или сразу все.** Для отдельного мода нажми «Отключить» в таблице. Для всех модов доступен безопасный режим.
@@ -31,44 +55,24 @@
 
 ## Моды
 
-Нажми на название мода, чтобы открыть его релиз. В последнем столбце указано, как его установить.
+Версии в таблице соответствуют каталогу MTSX Installer 1.0.0. Все моды можно выбрать в окне «Компоненты».
 
-| Мод | Версия | Что меняется в игре | Установка |
+| Мод | Версия | Что меняется в игре | Набор |
 | :--- | :--- | :--- | :--- |
-| [**AutoAddons**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/AutoAddons-v1.0.0) | 1.0.0 | Создаёт и выпускает платные аддоны по образцу первого. Сохраняет очередь между запусками. Только для одиночной игры. | В комплекте |
-| [**Countries**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/Countries-v1.2.0) | 1.2.0 | Даёт выбор из 250 стран и территорий с флагами, поиском и сортировкой, в том числе в лобби. | [В комплекте](docs/Countries.md) |
-| [**CountryEras**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/CountryEras-v1.3.0) | 1.3.0 | Меняет названия и флаги стран по игровому году. Например, до 1990 года можно выбрать ФРГ или ГДР. | [В комплекте](docs/Countries.md#countryeras) |
-| [**Live Market**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/LiveMarket-v1.1.0) | 1.1.0 | Добавляет на старте игры конкурентов, историю франшиз и анонсы ближайших релизов. | [Отдельно](docs/LiveMarket.md) |
-| [**EnginePort**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/EnginePort-v1.0.0) | 1.0.0 | Позволяет перенести движок на другую совместимую платформу, даже если новых функций пока нет. | [Отдельно](docs/EnginePort.md#engineport) |
-| [**PerkFilter**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/PerkFilter-v1.0.0) | 1.0.0 | Ищет кандидатов по перку и профессии. Кнопка «Все» выбирает только тех, кто прошёл фильтр. | [Отдельно](docs/EnginePort.md#perkfilter) |
-| [**BetterSpeed**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/BetterSpeed-v1.1.0) | 1.1.0 | Добавляет скорости ×5, ×10 и ×25 в одиночной и сетевой игре. | [Отдельно](docs/BetterSpeed.md) |
-| [**Currencies**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/Currencies-v1.2.0) | 1.2.0 | Подбирает валюту по стране студии и дате. Вручную можно выбрать одну из 18 валют. | [Отдельно](docs/Currencies.md) |
-| [**MarketEvents**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/MarketEvents-v1.1.0) | 1.1.0 | В 1991 году снижает недельный спрос на игры российских студий на 70%. Кризис затрагивает и конкурентов. | [Через скрипт](docs/MarketEvents.md) |
-| [**More Events**](docs/MoreEvents.md) | 1.0.0 | 50 событий для одиночной кампании. Меняют штат, бюджет, проекты и сроки конкурентов. | [Сборка и установка](docs/MoreEvents.md) |
-| [**More Logo**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/MoreLogo-v1.0.0) | 1.0.0 | Добавляет [100 логотипов студий](docs/MoreLogo/gallery.png) без надписей. | [Отдельно](docs/MoreLogo.md) |
+| [**AutoAddons**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/AutoAddons-v1.0.0) | 1.0.0 | Создаёт и выпускает платные аддоны по образцу первого. Сохраняет очередь между запусками. Только для одиночной игры. | Рекомендуемый |
+| [**Countries**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/Countries-v1.2.0) | 1.2.0 | Даёт выбор из 250 стран и территорий с флагами, поиском и сортировкой, в том числе в лобби. | Рекомендуемый |
+| [**CountryEras**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/CountryEras-v1.3.0) | 1.3.0 | Меняет названия и флаги стран по игровому году. Например, до 1990 года можно выбрать ФРГ или ГДР. | Рекомендуемый |
+| **Live Market** | 1.1.1 | Добавляет на старте игры конкурентов, историю франшиз и анонсы ближайших релизов. | По выбору |
+| [**EnginePort**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/EnginePort-v1.0.0) | 1.0.0 | Позволяет перенести движок на другую совместимую платформу, даже если новых функций пока нет. | По выбору |
+| [**PerkFilter**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/PerkFilter-v1.0.0) | 1.0.0 | Ищет кандидатов по перку и профессии. Кнопка «Все» выбирает только тех, кто прошёл фильтр. | По выбору |
+| [**BetterSpeed**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/BetterSpeed-v1.1.0) | 1.1.0 | Добавляет скорости ×5, ×10 и ×25 в одиночной и сетевой игре. | По выбору |
+| **Currencies** | 1.3.0 | Подбирает валюту по стране студии и дате. Вручную можно выбрать одну из 18 валют. | По выбору |
+| **MarketEvents** | 1.2.0 | В 1991 году снижает недельный спрос на игры российских студий на 70%. Кризис затрагивает и конкурентов. | По выбору |
+| [**Competition**](examples/Competition) | 1.3.0 (альфа) | Моделирует конкуренцию за спрос и добавляет аналитику продаж. Баланс может измениться. | По выбору |
+| [**More Events**](docs/MoreEvents.md) | 1.0.0 | 50 событий для одиночной кампании. Меняют штат, бюджет, проекты и сроки конкурентов. | По выбору |
+| [**More Logo**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/MoreLogo-v1.0.0) | 1.0.0 | Добавляет [100 логотипов студий](docs/MoreLogo/gallery.png) без надписей. | По выбору |
 
 Для сетевой партии установите одинаковые версии Countries, BetterSpeed и MarketEvents у всех участников, если используете эти моды. Для сохранений с ГДР оставь включёнными Countries и CountryEras.
-
-## Установка
-
-1. Закрой игру и распакуй [MGS-Setup-0.29.0.zip](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.0/MGS-Setup-0.29.0.zip) вне папки Steam.
-2. Запусти **Mgs.Setup.exe**. Нажми «Обзор…» и выбери файл Mad Games Tycoon 2.exe.
-3. Нажми «Проверить установку», сверь список файлов и выбери «Применить».
-4. Запусти игру через Steam и открой «Моды» под «Настройками».
-
-Для обновления до 0.29.0 используй тот же установщик. Он обновляет загрузчик вместе с API.
-Для возврата последней операции выбери «Проверить откат». [Совместимость и восстановление](docs/Setup.md).
-
-Установщику нужен .NET Framework 4.7.2 или новее. Проверено на Windows x86, Steam 20855306,
-RealismMod и Unity 2022.3.2f1. Для других сборок Unity 2022.3 x86 предусмотрена статическая проверка.
-
-## Для авторов модов
-
-[Руководство SDK 0.21](docs/SDK.md) · [Справочник API](docs/Reference.md) · [Скачать SDK](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.0/MGS-SDK-0.21.0.zip) · [HTML с поиском](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.0/SDK.html)
-
-Пример [WeeklyReport](examples/WeeklyReport/WeeklyReport.cs) показывает подписку на события
-`OnStudioWeek` и `OnSales`. Для сборки выполни `dotnet build examples/WeeklyReport -c Release`
-из корня репозитория или распакованного SDK.
 
 ## Управление
 
@@ -85,15 +89,9 @@ RealismMod и Unity 2022.3.2f1. Для других сборок Unity 2022.3 x8
 <details>
 <summary><strong>Как добавить мод</strong></summary>
 
-Закрой игру и открой релиз нужного мода из [таблицы](#моды). Если в архиве есть папка `mods`, распакуй её в корень игры. Если в архиве только папка мода, помести её внутрь `mods`. Например, файл PerkFilter должен оказаться в `mods/PerkFilter/PerkFilter.mgs.dll`.
-
-**MarketEvents** устанавливается отдельно из папки с установщиком загрузчика. Для команд PowerShell ниже нужна [сборка из исходников](#сборка-из-исходников). Переменная `$game` содержит путь к игре.
-
-```powershell
-./Install-MarketEvents.ps1 -Game $game -Apply
-```
-
-Внешние пакеты `*.mgs.xml` и `*.mgs.dll` размещай в отдельных папках внутри `mods`. DLL выполняются с правами текущего пользователя. Устанавливай моды только из доверенных источников.
+Закрой игру, открой MTSX Installer и выбери «Изменить компоненты».
+Отметь нужные моды, проверь план и подтверди установку. Это относится и к MarketEvents.
+Снятие галочки сохраняет установленный мод. Для удаления используй «Удалить».
 
 </details>
 
@@ -114,7 +112,7 @@ RealismMod и Unity 2022.3.2f1. Для других сборок Unity 2022.3 x8
 <details>
 <summary><strong>Как обновить загрузчик и моды</strong></summary>
 
-Для перехода на 0.29.0 скачай [установщик](#установка). Автоматическая проверка использует версии из подписанного каталога.
+Для перехода на 0.29.1 скачай [установщик](#установка). Автоматическая проверка использует версии из подписанного каталога.
 
 Помощник сравнивает установленные версии с [каталогом](updates.txt), проверяет подписи и контрольные суммы, а после выхода заменяет файлы. Отключённые и изменённые вручную моды пропускаются. Для обновления EnginePort и PerkFilter нужен [MTSXUpdater 1.4.0](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/MTSXUpdater-v1.4.0) или новее. Для Live Market нужен [MTSXUpdater 1.5.0](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/MTSXUpdater-v1.5.0) или новее. Обновляется DLL, оба каталога сохраняются.
 
@@ -125,7 +123,7 @@ RealismMod и Unity 2022.3.2f1. Для других сборок Unity 2022.3 x8
 <details>
 <summary><strong>Как удалить загрузчик или перейти с SDK 0.20.0</strong></summary>
 
-Для отката установки через EXE используй [инструкцию](docs/Setup.md). Для старой установки через PowerShell собери проект из исходников и закрой игру. Если установлен MarketEvents, сначала выполни в папке с установщиком нового выпуска команду удаления мода.
+В MTSX Installer нажми «Удалить» и выбери «Удалить весь загрузчик». Для отмены последнего изменения нажми «Откатить последнюю операцию». Для Mgs.Setup.exe используй [инструкцию](docs/Setup.md). Для старой установки через PowerShell собери проект из исходников и закрой игру. Если установлен MarketEvents, сначала выполни в папке с установщиком нового выпуска команду удаления мода.
 
 ```powershell
 ./Install-MarketEvents.ps1 -Game $game -Uninstall -Apply
@@ -143,7 +141,9 @@ RealismMod и Unity 2022.3.2f1. Для других сборок Unity 2022.3 x8
 
 ## Сборка из исходников
 
-Понадобятся PowerShell 7, .NET SDK 11 и установленная игра. В корне репозитория выполни
+[Сборка MTSX Installer на Rust и WinUI 3](docs/MTSXInstaller.md).
+
+Для прежнего установщика понадобятся PowerShell 7, .NET SDK 11 и установленная игра. В корне репозитория выполни
 
 ```powershell
 $game = 'D:\SteamLibrary\steamapps\common\Mad Games Tycoon 2'
