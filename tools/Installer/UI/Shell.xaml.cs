@@ -59,6 +59,7 @@ public sealed partial class Shell : Window
         Root.Loaded += async (_,_) => {
             if (ready) return;
             ready = true;
+            Startup();
             await Safe(async () => {
                 await Search("find");
 #if AUDIT
@@ -69,11 +70,12 @@ public sealed partial class Shell : Window
     }
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     static extern uint GetDpiForWindow(IntPtr window);
-    void SwitchTheme(object sender, SelectionChangedEventArgs args)
+    async void SwitchTheme(object sender, SelectionChangedEventArgs args)
     {
-        Root.RequestedTheme = ((ComboBox)sender).SelectedIndex switch {
+        var theme = ((ComboBox)sender).SelectedIndex switch {
             0 => ElementTheme.Dark, 1 => ElementTheme.Light, _ => ElementTheme.Default };
-        if (ready) Rail();
+        if(ready)await Blend(theme);
+        else Root.RequestedTheme=theme;
     }
     async Task Safe(Func<Task> action)
     {
@@ -92,6 +94,7 @@ public sealed partial class Shell : Window
 #endif
             Error.Message = ex.Message;
             Error.IsOpen = true;
+            Shake();
             Next.IsEnabled = false;
             if (page == 0) { Tools.Children.Clear(); Panel.Children.Clear(); SearchTools(); }
             if (page == 2) Next.Content = "Применить";

@@ -21,7 +21,7 @@ public sealed partial class Shell : Window
     readonly HashSet<string> manual=new();
     readonly Dictionary<string,TextBlock> states=new();
     readonly string[] glyphs=["\uE74C","\uE943","\uE895","\uE710","\uE909","\uE81C",
-        "\uE9D2","\uE916","\uEAFD","\uE91B","\uE950","\uE71C","\uE902","\uE9D9","\uE787"];
+        "\uE9D2","\uE916","\uE8C7","\uE91B","\uE950","\uE71C","\uE902","\uE9D9","\uE787"];
     async Task Choose(string value)
     {
         mode=value;
@@ -88,6 +88,14 @@ public sealed partial class Shell : Window
             var info=new StackPanel{Spacing=2};
             var label=Row();
             label.Children.Add(Text(id,15,true));label.Children.Add(Soft(S(item,"version")));
+            bool alpha=S(item,"channel")=="alpha";
+            if(alpha){
+                var tag=Text("Альфа",12,true);
+                void ColorTag()=>tag.Foreground=Ink(Root.ActualTheme==ElementTheme.Light?"794300":"FFD28C");
+                ColorTag();retint.Add(ColorTag);
+                label.Children.Add(new Border{Child=tag,CornerRadius=new(5),Padding=new(6,1,6,1),
+                    Background=new SolidColorBrush(Windows.UI.Color.FromArgb(36,226,154,49))});
+            }
             info.Children.Add(label);
             info.Children.Add(Soft(S(item,"title")));
             var right=new StackPanel{Spacing=2,VerticalAlignment=VerticalAlignment.Center};
@@ -97,27 +105,38 @@ public sealed partial class Shell : Window
             right.Children.Add(status);right.Children.Add(Soft(Size(N(n,"size")),12));
             var grid=new Grid{ColumnSpacing=9};
             var icon=Icon(glyphs[index%glyphs.Length],18);icon.Foreground=Accent;
-            foreach(var element in new FrameworkElement[]{check,icon,info,right})
+            retint.Add(()=>{
+                icon.Foreground=Accent;
+                if(S(n,"status")=="Актуальная версия")status.Foreground=Success;
+            });
+            foreach(var element in new FrameworkElement[]{Box(check),icon,info,right})
             {
                 int col=grid.ColumnDefinitions.Count;
                 grid.ColumnDefinitions.Add(new ColumnDefinition{Width=col==2?new(1,GridUnitType.Star):GridLength.Auto});
                 Grid.SetColumn(element,col);grid.Children.Add(element);
             }
             var detail=string.Join("\n",item["files"].AsArray().Select(f=>S(f,"key")));
+            if(alpha)detail="Альфа-версия. Баланс и механики ещё могут измениться.\n"+detail;
             if(S(n,"current")!="")detail="Установлено "+S(n,"current")+"\n"+detail;
             if(id=="CountryEras")detail+="\nДля дополнительных стран выбирается Countries.";
             if(id=="MarketEvents")detail+="\nИспользует встроенный модуль экономики MTSXLoader.";
             var exp=Details("",detail);
             exp.Header=grid;
+            exp.SizeChanged+=(_,e)=>{
+                if(exp.IsExpanded&&e.NewSize.Height>e.PreviousSize.Height&&e.PreviousSize.Height>0)
+                    exp.StartBringIntoView(new BringIntoViewOptions{AnimationDesired=Animate});
+            };
             exp.HorizontalAlignment=HorizontalAlignment.Stretch;
             check.Click+=(_,_)=>{
                 if(check.IsChecked==true)ids.Add(id);else ids.Remove(id);
                 if(!remove&&id=="Countries"&&!ids.Contains(id))ids.Remove("CountryEras");
-                Motion(icon,150);
+                Enter(icon,150);
                 UpdateTotals();
                 manual.Clear();
                 manual.UnionWith(ids);
             };
+            int delay=boxes.Count+(core?index:remove?-1:2);
+            exp.Loaded+=(_,_)=>Enter(exp,190,y:6,delay:25*delay);
             Panel.Children.Add(exp);
         }
         UpdateTotals();
@@ -136,10 +155,12 @@ public sealed partial class Shell : Window
         }
         var selected=items.Where((n,i)=>i<3?!remove:ids.Contains(S(n["item"],"id"))).ToList();
         var changed=selected.Where(n=>S(n,"status")!="Актуальная версия").ToList();
-        Summary.Text=$"Выбрано {selected.Count} из {(remove?boxes.Count:items.Count)}"+
+        Roll(Numbers,$"Выбрано {selected.Count} из {(remove?boxes.Count:items.Count)}"+
             (remove?"":$"    •    Загрузка {Size(changed.Sum(n=>N(n,"download")))}"+
-            $"    •    Файлы {Size(changed.Sum(n=>N(n,"size")))}")+
-            (!remove&&ids.Contains("CountryEras")?"\nCountryEras использует Countries для дополнительных стран.":"");
+            $"    •    Файлы {Size(changed.Sum(n=>N(n,"size")))}"));
+        if(Numbers.Children.Count>1)Numbers.Children.RemoveAt(1);
+        if(!remove&&ids.Contains("CountryEras"))
+            Numbers.Children.Add(Soft("CountryEras использует Countries для дополнительных стран."));
         Next.IsEnabled=!remove||ids.Count>0;
     }
 }

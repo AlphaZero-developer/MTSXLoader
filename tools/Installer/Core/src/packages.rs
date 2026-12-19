@@ -6,6 +6,8 @@ pub struct Item {
     pub id: String,
     pub title: String,
     pub version: String,
+    #[serde(default)]
+    pub channel: String,
     pub files: Vec<Part>,
 }
 #[derive(Serialize, Deserialize, Clone)]

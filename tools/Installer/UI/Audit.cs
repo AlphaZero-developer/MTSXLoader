@@ -45,6 +45,15 @@ public sealed partial class Shell : Window
             await Choose("install");
             Back.Content="Назад";
             await Capture(path,"components");
+            if(!items.Any(n=>S(n["item"],"id")=="Competition"&&S(n["item"],"channel")=="alpha"))
+                throw new Exception("Missing Competition alpha");
+            Scroll.ChangeView(null,Scroll.ScrollableHeight,null,true);
+            var alpha=Panel.Children.OfType<Expander>().ElementAt(
+                items.TakeWhile(n=>S(n["item"],"id")!="Competition").Count());
+            alpha.IsExpanded=true;
+            await Capture(path,"alpha");
+            alpha.IsExpanded=false;
+            Scroll.ChangeView(null,0,null,true);
             AppWindow.Resize(new(764,548));
             await Capture(path,"narrow");
             AppWindow.Resize(new(980,712));
@@ -74,7 +83,7 @@ public sealed partial class Shell : Window
     }
     async Task Capture(string path,string name)
     {
-        await Task.Delay(350);
+        await Task.Delay(name is "components" or "complete" or "remove"?625:350);
         var bitmap=new Microsoft.UI.Xaml.Media.Imaging.RenderTargetBitmap();
         await bitmap.RenderAsync(Root);
         await Save(bitmap,path,name);

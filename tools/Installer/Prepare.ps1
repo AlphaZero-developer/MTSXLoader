@@ -35,7 +35,8 @@ function Add-Component($id,$title,$path,$key,$extra=@()){
         $items+=@{key=$rel;hash=$hash;size=(Get-Item $src).Length}
         if(!$key.StartsWith($managed)){Copy-Item $src "$Stage/packages/$hash"}
     }
-    $script:catalog+=@{id=$id;title=$title;version=$v.ToString(3);files=$items}
+    $channel=if($id -eq 'Competition'){'alpha'}else{'stable'}
+    $script:catalog+=@{id=$id;title=$title;version=$v.ToString(3);files=$items;channel=$channel}
 }
 Add-Component MTSXLoader 'Загрузчик и меню управления модами' "$Stage/Bridge/Mgs.Player.dll" "$managed\Mgs.Player.dll"
 Add-Component Mgs.ModApi 'Общий интерфейс для модов' "$Stage/Bridge/Mgs.ModApi.dll" "$managed\Mgs.ModApi.dll"

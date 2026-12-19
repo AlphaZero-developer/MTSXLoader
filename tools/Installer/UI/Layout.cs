@@ -38,65 +38,68 @@ public sealed partial class Shell : Window
         if(glyph!=null) row.Children.Add(Icon(glyph));
         row.Children.Add(Text(caption));
         var b=new Button{Content=row};
+        Wire(b);
         b.Click+=async (_,_)=>await Safe(async ()=>{
             await run();
             if (page==3) Next.IsEnabled=B(game,"installed");
         });
         return b;
     }
-    void Motion(UIElement target,int ms=220,float offset=0)
+    void Rail(int prior=-1)
     {
-        if(!new UISettings().AnimationsEnabled)return;
-        var visual=ElementCompositionPreview.GetElementVisual(target);
-        var anim=visual.Compositor.CreateScalarKeyFrameAnimation();
-        anim.Duration=TimeSpan.FromMilliseconds(ms);
-        anim.InsertKeyFrame(0,0);anim.InsertKeyFrame(1,1);
-        visual.StartAnimation("Opacity",anim);
-        if(offset==0)return;
-        ElementCompositionPreview.SetIsTranslationEnabled(target,true);
-        var move=visual.Compositor.CreateVector3KeyFrameAnimation();
-        move.Duration=anim.Duration;
-        move.InsertKeyFrame(0,new System.Numerics.Vector3(offset,0,0));
-        move.InsertKeyFrame(1,System.Numerics.Vector3.Zero);
-        visual.StartAnimation("Translation",move);
-    }
-    void Rail()
-    {
+        Indicator(prior<0?page:prior);
         Steps.Children.Clear();
         for(int i=0;i<4;i++)
         {
-            var number=Text(i<page?"\uE73E":$"0{i+1}",13,true);
-            if(i<page) number.FontFamily=new("Segoe Fluent Icons");
+            var number=Text($"0{i+1}",13,true);
             number.Foreground=i<page?Success:Accent;
             number.HorizontalAlignment=HorizontalAlignment.Center;
-            var circle=new Border{Child=number,Width=30,Height=30,CornerRadius=new(15),
+            var badge=new Grid();
+            if(i>=page)badge.Children.Add(number);
+            else{
+                var tick=Tick(24,Success);
+                badge.Children.Add(tick);
+                if(i==prior&&Animate){
+                    badge.Children.Add(number);
+                    tick.Loaded+=(_,_)=>{
+                        Fade(ElementCompositionPreview.GetElementVisual(number),1,0,90);
+                        Trace(tick,12,175,75);
+                    };
+                }
+            }
+            var circle=new Border{Child=badge,Width=30,Height=30,CornerRadius=new(15),
                 Background=new SolidColorBrush(Windows.UI.Color.FromArgb(24,128,157,255))};
             var s=Row(10);s.Children.Add(circle);
             bool narrow=Root.ActualWidth<900;
             Theme.Visibility=narrow?Collapsed:Visibility.Visible;
             if(!narrow)s.Children.Add(Text(titles[i],14,i==page));
             var cell=new Border{Child=s,Padding=new(9,10,5,10),CornerRadius=new(8),Opacity=i>page?.68:1};
-            if(i==page)cell.Background=new SolidColorBrush(Windows.UI.Color.FromArgb(38,113,149,245));
             Steps.Children.Add(cell);
         }
     }
     void Stage(int index,string heading,string intro,string action)
     {
+        int prior=page;
         page=index;
-        Rail();
+        retint.Clear();
+        Numbers.Children.Clear();Numbers.Tag=null;
+        Rail(prior);
         Heading.Text=heading;Intro.Text=intro;
         Panel.Children.Clear();Tools.Children.Clear();Summary.Text="";
         Scroll.ChangeView(null,0,null,true);
         Next.Content=action;
         Next.IsEnabled=false;
         Error.IsOpen=false;
-        Motion(ContentArea,240,12);
+        if(index!=prior)Enter(ContentArea,240,x:Math.Sign(index-prior)*26);
+        else if(index!=0)Enter(ContentArea,185);
     }
-    static Expander Details(string title,string body)
+    Expander Details(string title,string body)
     {
         var t=Text(body,13);
         t.IsTextSelectionEnabled=true;
-        return new Expander{Header=title,Content=t,HorizontalAlignment=HorizontalAlignment.Stretch,
+        var card=new Expander{Header=title,Content=t,HorizontalAlignment=HorizontalAlignment.Stretch,
             HorizontalContentAlignment=HorizontalAlignment.Stretch};
+        card.Expanding+=(_,_)=>Enter(t,200,y:-8);
+        return card;
     }
 }

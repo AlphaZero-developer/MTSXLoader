@@ -22,7 +22,7 @@ public sealed partial class Shell : Window
         game=null;
         Stage(0,"MTSX Installer","Установка модов для Mad Games Tycoon 2","Продолжить");
         var wait=Row(14);
-        wait.Children.Add(new ProgressRing{IsActive=true,Width=24,Height=24});
+        wait.Children.Add(Finder());
         wait.Children.Add(Text("Ищем установленную игру…",16));
         Panel.Children.Add(wait);
         var found=await Call(cmd,path);
@@ -37,6 +37,7 @@ public sealed partial class Shell : Window
         if(games.Count>1)
         {
             var choose=new ComboBox{HorizontalAlignment=HorizontalAlignment.Stretch};
+            Dropdown(choose);
             foreach(var g in games)
                 choose.Items.Add($"{S(g,"root")}  •  {S(g,"build")}  •  {S(g,"version")}  •  "+
                     (S(g,"error")==""?"Совместимо":"Проверь сборку"));
@@ -86,9 +87,19 @@ public sealed partial class Shell : Window
         var deep=new MenuFlyoutItem{Text="Глубокий поиск"};
         deep.Click+=async (_,_)=>await Safe(()=>Search("deep"));
         menu.Items.Add(exe);menu.Items.Add(deep);
-        links.Children.Add(new Button{Content=Icon("\uE712"),Flyout=menu});
+        var more=new Button{Content=Icon("\uE712"),Flyout=menu};
+        Wire(more);
+        links.Children.Add(more);
+        menu.Opened+=(_,_)=>{
+            Enter(exe,175,y:-8);
+            Enter(deep,175,y:-8,delay:20);
+        };
         content.Children.Add(links);
-        Panel.Children.Add(Card(content));
+        var card=Card(content);
+        card.Loaded+=(_,_)=>{Enter(card,215,y:7);Zoom(card,.975f,1,215);};
+        retint.Clear();
+        retint.Add(()=>status.Foreground=error==""?Success:Accent);
+        Panel.Children.Add(card);
         bool installed=B(g,"installed");
         if(B(g,"pending"))
         {
@@ -112,7 +123,7 @@ public sealed partial class Shell : Window
             Next.Content=installed?"Изменить компоненты":"Продолжить";
             Next.IsEnabled=true;
         }
-        else {Error.Message=error;Error.IsOpen=true;}
+        else {Error.Message=error;Error.IsOpen=true;Shake();}
         if(!installed)Panel.Children.Add(Soft("Можно перетащить в окно папку или EXE игры."));
         try{
             var file=await StorageFile.GetFileFromPathAsync(Path.Combine(root,"Mad Games Tycoon 2.exe"));

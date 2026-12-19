@@ -38,13 +38,21 @@
   <Border Grid.RowSpan="3" Background="{ThemeResource BackdropTint}"/>
   <Grid x:Name="TitleBar" Background="Transparent">
    <StackPanel Orientation="Horizontal" Spacing="12" Margin="19,0" VerticalAlignment="Center">
-    <Path Data="M0,5 L10,0 20,5 10,10 Z M0,9 L10,14 20,9 20,12 10,17 0,12 Z M0,15 L10,20 20,15 20,18 10,23 0,18 Z" Fill="{ThemeResource Blue}"/>
+    <Canvas x:Name="Brand" Width="20" Height="23">
+     <Path Data="M0,15 L10,20 20,15 20,18 10,23 0,18 Z" Fill="{ThemeResource Blue}"/>
+     <Path Data="M0,9 L10,14 20,9 20,12 10,17 0,12 Z" Fill="{ThemeResource Blue}"/>
+     <Path Data="M0,5 L10,0 20,5 10,10 Z" Fill="{ThemeResource Blue}"/>
+    </Canvas>
     <TextBlock Text="MTSX Installer" FontWeight="SemiBold" VerticalAlignment="Center"/>
    </StackPanel>
   </Grid>
   <Grid Grid.Row="1" ColumnDefinitions="230,*" x:Name="Body">
    <Grid Margin="14,24,14,16" RowDefinitions="Auto,*,Auto">
-    <StackPanel x:Name="Steps" Spacing="6"/>
+    <Grid VerticalAlignment="Top">
+     <Border x:Name="Highlight" VerticalAlignment="Top" Height="50"
+             Background="#267195F5" CornerRadius="8"/>
+     <StackPanel x:Name="Steps" Spacing="6"/>
+    </Grid>
     <ComboBox Grid.Row="2" x:Name="Theme" SelectionChanged="SwitchTheme" SelectedIndex="0"
               HorizontalAlignment="Stretch" AutomationProperties.Name="Тема оформления">
      <x:String>Тёмная тема</x:String><x:String>Светлая тема</x:String><x:String>Как в системе</x:String>
@@ -62,7 +70,10 @@
       <StackPanel x:Name="Panel" Spacing="8" Margin="0,0,10,6"/>
      </ScrollViewer>
      <StackPanel Grid.Row="3" Spacing="6">
-      <TextBlock x:Name="Summary" Style="{StaticResource Muted}" Margin="0,6,0,0"/>
+      <Grid Margin="0,6,0,0">
+       <TextBlock x:Name="Summary" Style="{StaticResource Muted}"/>
+       <StackPanel x:Name="Numbers" Spacing="3"/>
+      </Grid>
       <InfoBar x:Name="Error" Severity="Error" IsClosable="True" IsOpen="False"/>
      </StackPanel>
     </Grid>
@@ -78,5 +89,6 @@
            Background="#92B3FF" Foreground="#101729"
            Style="{StaticResource AccentButtonStyle}" Click="Forward"/>
   </Grid>
+  <Image x:Name="OldTheme" Grid.RowSpan="3" Stretch="Fill" IsHitTestVisible="False"/>
  </Grid>
 </Window>
