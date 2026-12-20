@@ -12,7 +12,7 @@ public sealed partial class AutoAddons : IAddonModule
     {
         AddonQueue.Current = null;
         var existing = __instance.GetComponentInChildren<AddonControls>(true);
-        bool enabled = ___mS_ && !___mS_.multiplayer && __0;
+        bool enabled = ___mS_ && __0;
         if (existing) existing.gameObject.SetActive(enabled);
         if (!enabled) return;
         try
@@ -44,6 +44,7 @@ internal sealed partial class AddonQueue
     Menu_Dev_AddonDo menu;
     Menu_Dev_AddonSelectGame picker;
     mainScript main;
+    bool multiplayer;
     int total, started;
 
     internal static void Clear() { orders.Clear(); Current = null; next = 0; }
@@ -65,7 +66,7 @@ internal sealed partial class AddonQueue
         }
         var c = Current;
         Current = null;
-        if (!c || !c.Main || c.Main.multiplayer) return;
+        if (!c || !c.Main || !LocalAddon(c.Main, editor.gS_, game)) return;
         if (!c.Auto.isOn && Remaining(c.Room) == 0) return;
         var template = new AddonTemplate(editor);
         if (!template.Room || template.Room != c.Room) return;
@@ -74,7 +75,8 @@ internal sealed partial class AddonQueue
         orders.Add(new AddonQueue
         {
             original = editor.gS_, last = game, menu = editor, picker = c.Picker,
-            main = c.Main, template = template, started = 1, total = c.Total,
+            main = c.Main, multiplayer = c.Main.multiplayer,
+            template = template, started = 1, total = c.Total,
             preferSelf = System.IO.File.Exists(System.IO.Path.Combine(Plugin.AddonPath, "self-publish.flag"))
         });
     }
@@ -94,10 +96,14 @@ internal sealed partial class AddonQueue
         }
     }
 
+    static bool LocalAddon(mainScript player, gameScript basis, gameScript addon) =>
+        basis && addon && basis.ownerID == player.myID && addon.ownerID == player.myID &&
+        addon.originalGameID == basis.myID && (addon.typ_addon || addon.typ_addonStandalone);
+
     bool Advance()
     {
-        if (!main || main.multiplayer || !picker || !menu || !original || !last || !template.Room ||
-            !original.isOnMarket || original.ownerID != main.myID) return false;
+        if (!main || main.multiplayer != multiplayer || !picker || !menu || !template.Room ||
+            !LocalAddon(main, original, last) || !original.isOnMarket) return false;
         if (Publish()) return true;
         if (last.isOnMarket && started >= total) return false;
         if (!last.isOnMarket || main.IsForcedPause() || main.GetGameSpeed() <= 0 ||

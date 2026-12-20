@@ -40,16 +40,16 @@ The offline installer includes all 12 mods. The online installer downloads some 
 
 ## Mods
 
-These versions match the MTSX Installer 1.0.0 catalog. The recommended preset includes AutoAddons, Countries, and CountryEras. You can choose any of the 12 mods on the **Components** (Компоненты) screen.
+MTSX Installer 1.0.0 ships AutoAddons and PerkFilter 1.0.0. The updater installs 1.1.0 after you exit the game. The recommended preset includes AutoAddons, Countries, and CountryEras. You can choose any of the 12 mods on the **Components** (Компоненты) screen.
 
 | Mod | Version | What it does | Preset |
 | :--- | :--- | :--- | :--- |
-| [**AutoAddons**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/AutoAddons-v1.0.0) | 1.0.0 | Queue and publish paid add-ons using the first one as a template. The queue persists between sessions. Single-player only. | Recommended |
+| [**AutoAddons**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/AutoAddons-v1.1.0) | 1.1.0 | Queue and publish paid add-ons using the first one as a template. Multiplayer queues last one session. Single-player queues persist across saves. | Recommended |
 | [**Countries**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/Countries-v1.2.0) | 1.2.0 | Choose from 250 countries and territories with flags, search, and sorting, including in multiplayer lobbies. | Recommended |
 | [**CountryEras**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/CountryEras-v1.3.0) | 1.3.0 | Country names and flags change over time. Before 1990, you can start in East or West Germany. | Recommended |
 | **Live Market** | 1.1.1 | Start a new game with competitors already selling games, established franchises, and upcoming releases on the calendar. | Optional |
 | [**EnginePort**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/EnginePort-v1.0.0) | 1.0.0 | Port an existing engine to another compatible platform without adding a new feature. | Optional |
-| [**PerkFilter**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/PerkFilter-v1.0.0) | 1.0.0 | Filter job applicants by perk and profession. Select All applies only to matching candidates. | Optional |
+| [**PerkFilter**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/PerkFilter-v1.1.0) | 1.1.0 | Filter job applicants locally by perk and profession in solo and multiplayer games. Select All applies only to matching candidates. | Optional |
 | [**BetterSpeed**](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/BetterSpeed-v1.1.0) | 1.1.0 | Adds 5×, 10×, and 25× speeds in single-player and multiplayer. | Optional |
 | **Currencies** | 1.3.0 | Set the currency automatically by studio location and date, or choose from 18 currencies. | Optional |
 | **MarketEvents** | 1.2.0 | In 1991, weekly demand for games from Russian studios drops by 70%. This also affects competitors. | Optional |

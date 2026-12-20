@@ -4,6 +4,12 @@ using UnityEngine.UI;
 
 internal sealed partial class CampaignChecks
 {
+    partial void CheckManager(Menu_Start menu, ref System.Collections.IEnumerator wait)
+    {
+        var market = Object.FindObjectOfType<Menu_Arbeitsmarkt>(true);
+        Check(market && market.GetComponent("MarketFilters"), "attached before solo events");
+    }
+
     partial void InspectFrames(GUI_Main gui, ref System.Collections.IEnumerator frames)
         => frames = CheckMarket(gui);
 
@@ -29,6 +35,16 @@ internal sealed partial class CampaignChecks
         all[1].beruf = (profession + 1) % 8;
         perk.value = 3;
         Check(Rows().Length == 2 && Rows().All(r => r.charAM_.perks[3]), "NoBug all jobs");
+        var main = Object.FindObjectOfType<mainScript>();
+        main.multiplayer = true;
+        try
+        {
+            job.value = profession + 1;
+            Check(Rows().Single().charAM_ == all[0], "multiplayer local filters");
+            job.value = 0;
+            Check(Rows().Length == 2, "multiplayer reset profession");
+        }
+        finally { main.multiplayer = false; }
         job.value = profession + 1;
         Check(Rows().Single().charAM_ == all[0], "NoBug one job");
         ui[5].GetComponent<Toggle>().isOn = true;

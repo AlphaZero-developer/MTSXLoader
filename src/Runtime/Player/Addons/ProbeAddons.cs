@@ -97,6 +97,20 @@ public sealed partial class ModTest : ModuleProbe
         picker.Init(room);
         c.Auto.isOn = false;
         Check(AddonQueue.Remaining(room) == 0, "ADDON cancel");
+        picker.Init(room);
+        c.Auto.isOn = true;
+        var third = Find(3);
+        third.ownerID = main.myID + 1;
+        Plugin.AddonStarted(menu, third);
+        Check(AddonQueue.Remaining(room) == 0, "ADDON reject foreign addon");
+        third.ownerID = main.myID;
+        picker.Init(room);
+        c.Auto.isOn = true;
+        Plugin.AddonStarted(menu, third);
+        Check(AddonQueue.Remaining(room) == 2, "ADDON local queue");
+        third.ownerID = main.myID + 1;
+        AddonQueue.Tick(20);
+        Check(AddonQueue.Remaining(room) == 0, "ADDON stop on owner change");
         AddonQueue.Clear();
     }
 }

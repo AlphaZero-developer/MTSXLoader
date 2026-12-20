@@ -1,4 +1,4 @@
-﻿# EnginePort и PerkFilter 1.0.0
+# EnginePort 1.0.0 и PerkFilter 1.1.0
 
 Оба мода работают независимо. Проверенная конфигурация для Windows включает
 Mad Games Tycoon 2 (Steam 20855306), RealismMod и MTSXLoader 0.27.0.
@@ -33,7 +33,7 @@ Mad Games Tycoon 2 (Steam 20855306), RealismMod и MTSXLoader 0.27.0.
 | Мод | Путь относительно папки игры |
 | --- | --- |
 | [EnginePort](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/EnginePort-v1.0.0) | `mods/EnginePort/EnginePort.mgs.dll` |
-| [PerkFilter](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/PerkFilter-v1.0.0) | `mods/PerkFilter/PerkFilter.mgs.dll` |
+| [PerkFilter](https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/PerkFilter-v1.1.0) | `mods/PerkFilter/PerkFilter.mgs.dll` |
 
 MTSXUpdater 1.4.0 обновляет установленные релизные DLL. Помощник версии 1.3.0
 получит подписанное обновление при старте игры и применит его при следующем запуске.
@@ -57,4 +57,4 @@ foreach ($id in 'EnginePort','PerkFilter') {
 Архивы в artifacts содержат только соответствующую DLL и путь установки.
 Тест движка даёт отделу очки работы через taskEngine.Work.
 Тест рынка временно задаёт перки и профессии кандидатам и возвращает исходные значения.
-Сетевая игра не проверялась.
+PerkFilter проверен с флагом multiplayer без подключения второго игрока.
