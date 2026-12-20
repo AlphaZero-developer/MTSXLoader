@@ -7,27 +7,29 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/v0.29.1"><img alt="MTSXLoader 0.29.1" src="https://img.shields.io/badge/MTSXLoader-0.29.1-2563eb?style=flat-square"></a>
+  <a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/installer-1.0.0-l10n"><img alt="MTSXLoader 0.29.1" src="https://img.shields.io/badge/MTSXLoader-0.29.1-2563eb?style=flat-square"></a>
   <img alt="Steam Build 20855306" src="https://img.shields.io/badge/Steam-20855306-24364b?style=flat-square">
   <a href="#mods"><img alt="12 mods" src="https://img.shields.io/badge/Mods-12-0f766e?style=flat-square"></a>
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.1/MTSXInstaller-Offline.exe">Download MTSX Installer for Windows 11 x64</a></strong>
+  <strong><a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/download/installer-1.0.0-l10n/MTSXInstaller-Offline.exe">Download MTSX Installer for Windows 11 x64</a></strong>
   <br>
-  <a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.1/MTSXInstaller.exe">Online installer</a> · <a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.1/MGS-SDK-0.21.0.zip">Download the SDK</a> · <a href="docs/SDK.md">SDK guide (Russian)</a>
+  <a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/download/installer-1.0.0-l10n/MTSXInstaller.exe">Online installer</a> · <a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/download/installer-1.0.0-l10n/MGS-SDK-0.21.0.zip">Download the SDK</a> · <a href="docs/SDK.md">SDK guide (Russian)</a>
 </p>
 
 ## Installation
 
+The installer follows your Windows language preferences. Switch between **System**, **Русский** and **English** above the theme selector without restarting.
+
 The offline installer includes all 12 mods. The online installer downloads some components from GitHub as needed. Players can install mods without a terminal, Rust, Visual Studio, or the .NET SDK.
 
-1. Close Mad Games Tycoon 2 and run [MTSXInstaller-Offline.exe](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.1/MTSXInstaller-Offline.exe).
-2. Check the game folder and select **Continue** (Продолжить). If MTSXLoader is already installed, select **Change components** (Изменить компоненты).
-3. Choose your mods, select **Review plan** (Проверить план), then **Install** (Установить).
+1. Close Mad Games Tycoon 2 and run [MTSXInstaller-Offline.exe](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/installer-1.0.0-l10n/MTSXInstaller-Offline.exe).
+2. Check the game folder and select **Continue** (Продолжить). If MTSXLoader is already installed, select **Modify components** (Изменить компоненты).
+3. Choose your mods, select **Review changes** (Проверить план), then **Install** (Установить).
 4. Select **Launch game** (Запустить игру). You can launch the game through Steam as usual from now on.
 
-[Browse all 12 mods](#mods) · [Game detection, repair, and rollback (Russian)](docs/MTSXInstaller.md)
+[Browse all 12 mods](#mods) · [Game detection, repair, and rollback](docs/MTSXInstaller.en.md)
 
 ## What MTSXLoader does
 
@@ -68,7 +70,7 @@ The game checks versions at startup and keeps the result for the session. **Chec
 <details>
 <summary><strong>Add or remove individual mods</strong></summary>
 
-Close the game, open MTSX Installer, and select **Change components** (Изменить компоненты). Select the mods you want, review the plan, and confirm the installation. This also works for MarketEvents.
+Close the game, open MTSX Installer, and select **Modify components** (Изменить компоненты). Select the mods you want, review the plan, and confirm the installation. This also works for MarketEvents.
 
 Clearing a checkbox leaves an installed mod in place. To remove it, choose **Remove** (Удалить).
 
@@ -127,7 +129,7 @@ The installer checks for file changes and restores `Assembly-CSharp.dll` from `M
 
 ## SDK quick start
 
-1. [Download MGS SDK 0.21.0](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.1/MGS-SDK-0.21.0.zip) and extract the ZIP outside your Steam folder.
+1. [Download MGS SDK 0.21.0](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/installer-1.0.0-l10n/MGS-SDK-0.21.0.zip) and extract the ZIP outside your Steam folder.
 2. Install the .NET SDK for C# development (tested with version 11). Open a terminal in the folder containing the SDK’s `README.md` and build the sample.
 
    ```console
@@ -137,13 +139,13 @@ The installer checks for file changes and restores `Assembly-CSharp.dll` from `M
 3. [Install MTSXLoader](#installation), close the game, and create a `mods/WeeklyReport` folder next to the game executable.
 4. Copy only `examples/WeeklyReport/bin/Release/netstandard2.0/WeeklyReport.mgs.dll` into that folder. Launch the game and look for WeeklyReport under **Mods** (Моды) in the main menu.
 
-[Your first mod (Russian)](docs/SDK.md#first) · [API reference](docs/Reference.md) · [Searchable HTML guide](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.1/SDK.html)
+[Your first mod (Russian)](docs/SDK.md#first) · [API reference](docs/Reference.md) · [Searchable HTML guide](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/installer-1.0.0-l10n/SDK.html)
 
 The SDK archive still includes the legacy `Setup` folder. On Windows 11, use MTSX Installer. For the new economy features, use the [Economy API source](src/Runtime/Api/Economy) in this repository.
 
 ## Building from source
 
-[Build MTSX Installer with Rust and WinUI 3 (Russian)](docs/MTSXInstaller.md)
+[Build MTSX Installer with Rust and WinUI 3](docs/MTSXInstaller.en.md)
 
 The legacy installer requires PowerShell 7, .NET SDK 11, and a local game installation. Adjust the game path and run these commands from the repository root.
 

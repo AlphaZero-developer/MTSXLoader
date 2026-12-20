@@ -7,20 +7,22 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/v0.29.1"><img alt="MTSXLoader 0.29.1" src="https://img.shields.io/badge/MTSXLoader-0.29.1-2563eb?style=flat-square"></a>
+  <a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/tag/installer-1.0.0-l10n"><img alt="MTSXLoader 0.29.1" src="https://img.shields.io/badge/MTSXLoader-0.29.1-2563eb?style=flat-square"></a>
   <img alt="Steam Build 20855306" src="https://img.shields.io/badge/Steam-20855306-24364b?style=flat-square">
   <a href="#моды"><img alt="12 модов" src="https://img.shields.io/badge/%D0%9C%D0%BE%D0%B4%D1%8B-12-0f766e?style=flat-square"></a>
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.1/MTSXInstaller-Offline.exe">Скачать MTSX Installer для Windows 11 x64</a></strong>
+  <strong><a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/download/installer-1.0.0-l10n/MTSXInstaller-Offline.exe">Скачать MTSX Installer для Windows 11 x64</a></strong>
   <br>
-  <a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.1/MTSXInstaller.exe">Сетевая версия</a> · <a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.1/MGS-SDK-0.21.0.zip">Скачать SDK для разработки</a> · <a href="docs/SDK.md">Документация</a>
+  <a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/download/installer-1.0.0-l10n/MTSXInstaller.exe">Сетевая версия</a> · <a href="https://github.com/AlphaZero-developer/MTSXLoader/releases/download/installer-1.0.0-l10n/MGS-SDK-0.21.0.zip">Скачать SDK для разработки</a> · <a href="docs/SDK.md">Документация</a>
 </p>
 
 ## Установка
 
-1. Закрой Mad Games Tycoon 2 и запусти [MTSXInstaller-Offline.exe](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.1/MTSXInstaller-Offline.exe).
+Установщик учитывает языковые предпочтения Windows. Над выбором темы доступны **Системный**, **Русский** и **English**. Язык можно поменять без перезапуска.
+
+1. Закрой Mad Games Tycoon 2 и запусти [MTSXInstaller-Offline.exe](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/installer-1.0.0-l10n/MTSXInstaller-Offline.exe).
 2. Проверь найденную папку игры и нажми «Продолжить». Если загрузчик уже есть, выбери «Изменить компоненты».
 3. Выбери моды, нажми «Проверить план», затем «Установить». В конце нажми «Запустить игру».
 
@@ -30,7 +32,7 @@
 
 ## Быстрый старт SDK
 
-1. [Скачай MGS SDK 0.21.0](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.1/MGS-SDK-0.21.0.zip) и распакуй ZIP в отдельную папку вне Steam.
+1. [Скачай MGS SDK 0.21.0](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/installer-1.0.0-l10n/MGS-SDK-0.21.0.zip) и распакуй ZIP в отдельную папку вне Steam.
 2. Для разработки на C# установи .NET SDK (проверено с 11). Открой терминал в папке с README.md из архива и собери пример.
 
    ```console
@@ -41,7 +43,7 @@
 4. Скопируй туда только `examples/WeeklyReport/bin/Release/netstandard2.0/WeeklyReport.mgs.dll`.
    Запусти игру и проверь WeeklyReport в главном меню «Моды».
 
-[Первый мод](docs/SDK.md#first) · [Справочник API](docs/Reference.md) · [HTML с поиском](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/v0.29.1/SDK.html)
+[Первый мод](docs/SDK.md#first) · [Справочник API](docs/Reference.md) · [HTML с поиском](https://github.com/AlphaZero-developer/MTSXLoader/releases/download/installer-1.0.0-l10n/SDK.html)
 
 В архиве SDK сохранена прежняя папка Setup. Для Windows 11 используй MTSX Installer.
 Для новых функций экономики бери [исходники API](src/Runtime/Api/Economy) из репозитория.
